@@ -8,7 +8,7 @@ menuButton.addEventListener("click", () => {
 });
 
 navLinks.addEventListener("click", (event) => {
-  if (event.target.matches("a")) {
+  if (event.target.closest("a")) {
     navLinks.classList.remove("open");
     menuButton.classList.remove("open");
     menuButton.setAttribute("aria-expanded", "false");
@@ -16,7 +16,7 @@ navLinks.addEventListener("click", (event) => {
 });
 
 const sections = [...document.querySelectorAll("main section[id]")];
-const navItems = [...document.querySelectorAll(".nav-links a")];
+const navItems = [...document.querySelectorAll('.nav-links a[href^="#"]')];
 
 const sectionObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
@@ -41,18 +41,223 @@ const revealObserver = new IntersectionObserver((entries) => {
 document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe(element));
 
 const filterButtons = [...document.querySelectorAll(".project-filters button")];
-const projectCards = [...document.querySelectorAll(".project-card")];
+let activeProjectFilter = "all";
+
+function applyProjectFilter() {
+  const projectCards = [...document.querySelectorAll(".project-card")];
+  const projectGroups = [...document.querySelectorAll(".project-group")];
+
+  projectCards.forEach((card) => {
+    card.classList.toggle(
+      "hidden",
+      activeProjectFilter !== "all" && card.dataset.category !== activeProjectFilter
+    );
+  });
+
+  projectGroups.forEach((group) => {
+    group.hidden = !group.querySelector(".project-card:not(.hidden)");
+  });
+}
 
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    filterButtons.forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    const filter = button.dataset.filter;
-
-    projectCards.forEach((card) => {
-      card.classList.toggle("hidden", filter !== "all" && card.dataset.category !== filter);
+    filterButtons.forEach((item) => {
+      item.classList.remove("active");
+      item.setAttribute("aria-pressed", "false");
     });
+    button.classList.add("active");
+    button.setAttribute("aria-pressed", "true");
+    activeProjectFilter = button.dataset.filter;
+    applyProjectFilter();
   });
+});
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function safeProjectUrl(value) {
+  if (typeof value !== "string" || value.trim() === "") return "";
+  try {
+    const url = new URL(value.trim(), window.location.href);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function projectTags(project) {
+  if (!Array.isArray(project.tags)) return "";
+  return project.tags
+    .filter((tag) => typeof tag === "string" && tag.trim())
+    .map((tag) => `<span>${escapeHtml(tag.trim())}</span>`)
+    .join("");
+}
+
+function renderProject(project, index) {
+  const title = escapeHtml(project.title);
+  const description = escapeHtml(project.description);
+  const category = ["web", "mobile"].includes(project.category) ? project.category : "web";
+  const imageUrl = safeProjectUrl(project.image_url);
+  const imageAlt = escapeHtml(project.image_alt || project.title);
+  const image = (className) => imageUrl
+    ? `<img class="${className}" src="${escapeHtml(imageUrl)}" alt="${imageAlt}" loading="lazy" />`
+    : "";
+  const tags = projectTags(project);
+  const isCompany = project.project_type === "company";
+
+  if (isCompany) {
+    const company = escapeHtml(project.company || "Company project");
+    const storeUrl = safeProjectUrl(project.store_url);
+    const liveUrl = safeProjectUrl(project.live_url);
+    const destination = storeUrl || liveUrl;
+    const destinationLabel = storeUrl ? "Available on Google Play" : "View project";
+    return `
+      <article class="project-card company-logo-card reveal" data-category="${category}">
+        <div class="project-visual company-logo-visual visual-blue">${image("company-logo")}</div>
+        <div class="project-info">
+          <div>
+            <p class="project-company">${company}</p>
+            ${project.category_label ? `<p class="project-service-category">${escapeHtml(project.category_label)}</p>` : ""}
+            <h3>${title}</h3>
+            <p class="project-description">${description}</p>
+            ${destination ? `<a class="project-platform" href="${escapeHtml(destination)}" target="_blank" rel="noopener noreferrer"><span class="material-symbols-rounded" aria-hidden="true">${storeUrl ? "play_arrow" : "arrow_outward"}</span> ${destinationLabel}</a>` : ""}
+            <div class="project-tags">${tags}</div>
+          </div>
+          ${project.status ? `<span class="project-complete"><span class="material-symbols-rounded" aria-hidden="true">check</span> ${escapeHtml(project.status)}</span>` : ""}
+        </div>
+      </article>`;
+  }
+
+  const liveUrl = safeProjectUrl(project.live_url);
+  const accentClasses = ["visual-peach", "visual-mint", "visual-purple"];
+  const accentClass = accentClasses[index % accentClasses.length];
+  const status = escapeHtml(project.status || "Project");
+  const categoryLabel = category === "mobile" ? "Mobile experience" : "Web experience";
+  return `
+    <article class="project-card reveal" data-category="${category}">
+      <div class="project-visual ${accentClass}">
+        <span class="project-index">${String(index + 1).padStart(2, "0")}</span>
+        <div class="project-status">${status}</div>
+        ${image("project-preview-image")}
+      </div>
+      <div class="project-info">
+        <div>
+          <p>${escapeHtml(project.category_label || categoryLabel)}</p>
+          <h3>${title}</h3>
+          <p class="project-description">${description}</p>
+          <div class="project-tags">${tags}</div>
+        </div>
+        ${liveUrl ? `<a class="project-arrow" href="${escapeHtml(liveUrl)}" target="_blank" rel="noopener noreferrer" aria-label="View ${title}"><span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>` : ""}
+      </div>
+    </article>`;
+}
+
+function showProjectDataStatus(message, kind) {
+  const status = document.querySelector("#project-data-status");
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.kind = kind || "info";
+  status.hidden = false;
+}
+
+async function loadDatabaseProjects() {
+  const config = window.PORTFOLIO_SUPABASE_CONFIG;
+  if (!config?.url || !config?.anonKey || !document.querySelector("#personal-project-grid")) return;
+  if (!window.supabase?.createClient) {
+    showProjectDataStatus("Project database client did not load. Check your internet connection and refresh.", "error");
+    return;
+  }
+
+  const supabase = window.supabase.createClient(config.url, config.anonKey);
+  try {
+    const { data, error } = await supabase
+      .from("projects")
+      .select("id, title, description, project_type, category, category_label, company, image_url, image_alt, live_url, store_url, tags, status, sort_order")
+      .eq("published", true)
+      .order("sort_order", { ascending: true });
+
+    if (error) throw error;
+
+    const personalProjects = data.filter((project) => project.project_type === "personal");
+    const companyProjects = data.filter((project) => project.project_type === "company");
+    document.querySelector("#personal-project-grid").innerHTML = personalProjects
+      .map((project, index) => renderProject(project, index))
+      .join("");
+    document.querySelector("#company-project-grid").innerHTML = companyProjects
+      .map((project, index) => renderProject(project, index))
+      .join("");
+
+    document.querySelectorAll(".project-card.reveal").forEach((card) => revealObserver.observe(card));
+    applyProjectFilter();
+    if (!data.length) showProjectDataStatus("No published projects are in the database yet.", "info");
+  } catch (error) {
+    showProjectDataStatus(`Could not load projects from the database: ${error.message || error}`, "error");
+  }
+}
+
+loadDatabaseProjects();
+
+const contactForm = document.querySelector("#contact-form");
+contactForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submitButton = contactForm.querySelector('button[type="submit"]');
+  const status = document.querySelector("#contact-form-status");
+  const config = window.PORTFOLIO_SUPABASE_CONFIG;
+  if (!config?.url || !config?.anonKey) {
+    status.textContent = "The contact form is not connected to the database yet. Please use the email link below.";
+    status.dataset.kind = "error";
+    status.hidden = false;
+    return;
+  }
+  if (!window.supabase?.createClient) {
+    status.textContent = "The database client could not load. Please try again or use the email link below.";
+    status.dataset.kind = "error";
+    status.hidden = false;
+    return;
+  }
+
+  const formData = new FormData(contactForm);
+  const request = {
+    name: String(formData.get("name") || "").trim(),
+    email: String(formData.get("email") || "").trim(),
+    service: String(formData.get("service") || "").trim(),
+    message: String(formData.get("message") || "").trim()
+  };
+  if (request.name.length < 2 || request.message.length < 5) {
+    status.textContent = "Enter your name and a project description before sending.";
+    status.dataset.kind = "error";
+    status.hidden = false;
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Sending request...";
+  status.hidden = true;
+
+  try {
+    const { error } = await window.supabase.createClient(config.url, config.anonKey)
+      .from("contact_requests")
+      .insert(request);
+    if (error) throw error;
+    contactForm.reset();
+    status.textContent = "Thanks for reaching out. Your request has been sent.";
+    status.dataset.kind = "success";
+    status.hidden = false;
+  } catch (error) {
+    status.textContent = `Could not send your request: ${error.message || error}. Please try again or use the email link below.`;
+    status.dataset.kind = "error";
+    status.hidden = false;
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = 'Send project request <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>';
+  }
 });
 
 document.querySelector("#year").textContent = new Date().getFullYear();

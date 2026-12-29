@@ -1,184 +1,175 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Haseeb Ahmad - React Native and full-stack developer portfolio" />
-    <meta name="theme-color" content="#080d19" />
-    <title>Haseeb Ahmad | Developer Portfolio</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <header class="topbar">
-      <a class="brand" href="#home" aria-label="Go to home"><span class="brand-mark">✦</span> CodeWithHaseeb</a>
-      <button class="menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">
-        <span></span><span></span>
-      </button>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a class="active" href="#home">Home</a>
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="#skills">Skills</a>
-      </nav>
-      <a class="header-contact" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
-    </header>
 
-    <main>
-      <section class="hero" id="home">
-        <div class="hero-layout">
-          <div class="hero-copy reveal">
-            <p class="hero-kicker"><span></span> React Native &amp; Full-Stack Developer</p>
-            <h1>Hi, I’m <span>Haseeb</span><br />I build things for<br />the web &amp; mobile.</h1>
-            <p class="hero-description">I create reliable mobile apps and thoughtful digital products that help people and businesses work better.</p>
-            <div class="hero-actions">
-              <a class="primary-button" href="#work">Explore my work <span aria-hidden="true">↗</span></a>
-              <a class="text-link" href="#contact">Let’s connect <span aria-hidden="true">↗</span></a>
-            </div>
-            <div class="hero-socials" aria-label="Social links">
-              <span>Find me on</span>
-              <a href="https://www.linkedin.com/in/haseeb-ahmad-377684362" target="_blank" rel="noopener">in</a>
-              <a href="https://github.com/Haseeb12364" target="_blank" rel="noopener">GH</a>
-            </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HaseebTech Ahmad - React Native and full-stack developer portfolio" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>HaseebTech Ahmad | Developer Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261229-7" />
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Go to home"><span class="brand-mark material-symbols-rounded">auto_awesome</span> HaseebTech</a>
+    <button class="menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a class="active" href="#home">Home</a>
+      <a href="#work">Work</a>
+      <a href="services.html">Services</a>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+    </nav>
+    <a class="header-contact" href="#contact">Let’s talk <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-layout">
+        <div class="hero-copy reveal">
+          <p class="hero-kicker"><span></span> React Native &amp; Full-Stack Developer</p>
+          <h1>Hi, I’m <span>Haseeb</span><br />I build applications for<br />the web &amp; mobile.</h1>
+          <p class="hero-description">I create reliable mobile apps and thoughtful digital products that help people and
+            businesses work better.</p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#work">Explore my work <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>
+            <a class="text-link" href="#contact">Let’s connect <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>
           </div>
-          <div class="hero-art reveal">
-            <div class="portrait-orbit"></div>
-            <div class="portrait-wrap">
-              <img id="profile-photo" src="assets/haseeb-linkedin.png" alt="Haseeb Ahmad" />
-            </div>
-            <div class="code-float" aria-label="Developer code preview">
-              <div class="code-window-top"><i></i><i></i><i></i><span>app.js</span></div>
-              <pre><code><b>const</b> developer = {
+          <div class="hero-socials" aria-label="Social links">
+            <span>Find me on</span>
+            <a href="https://www.linkedin.com/in/haseeb-ahmad-377684362" target="_blank" rel="noopener">in</a>
+            <a href="https://github.com/Haseeb12364" target="_blank" rel="noopener">GH</a>
+          </div>
+        </div>
+        <div class="hero-art reveal">
+          <div class="portrait-orbit"></div>
+          <div class="portrait-wrap">
+            <img id="profile-photo" src="assets/haseeb-linkedin.png" alt="HaseebTech Ahmad" />
+          </div>
+          <div class="code-float" aria-label="Developer code preview">
+            <div class="code-window-top"><i></i><i></i><i></i><span>app.js</span></div>
+            <pre><code><b>const</b> developer = {
   name: <em>"Haseeb"</em>,
   role: <em>"Mobile Developer"</em>,
   build: () =&gt; <strong>"great products"</strong>
 };</code></pre>
-            </div>
-            <div class="hero-location"><span></span> Lahore, Pakistan</div>
-            <div class="hero-tech-chip">✦ &nbsp; React Native</div>
           </div>
+          <div class="hero-location"><span></span> Lahore, Pakistan</div>
+          <div class="hero-tech-chip"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span> React Native</div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="about-section" id="about">
-        <div class="about-intro reveal">
-          <p class="eyebrow">A little about me</p>
-          <h2>Passionate about creating <span>digital solutions.</span></h2>
-          <p class="about-summary">I’m a software developer focused on React Native, React, and modern web technologies. From the first sketch to the final release, I build products with care, clarity, and a focus on real-world needs.</p>
-          <a class="outline-button" href="#contact">More about me <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="about-stats reveal">
-          <article class="stat-card"><span class="stat-icon">✦</span><strong>5+</strong><small>Projects built</small></article>
-          <article class="stat-card"><span class="stat-icon">▧</span><strong>3+</strong><small>Years learning &amp; building</small></article>
-          <article class="stat-card"><span class="stat-icon">⌘</span><strong>10+</strong><small>Technologies explored</small></article>
-          <article class="stat-card"><span class="stat-icon">✓</span><strong>100%</strong><small>Commitment to quality</small></article>
-        </div>
-      </section>
+    <section class="about-section" id="about">
+      <div class="about-intro reveal">
+        <p class="eyebrow">A little about me</p>
+        <h2>Passionate about creating <span>digital solutions.</span></h2>
+        <p class="about-summary">I’m a software developer focused on React Native, React, and modern web technologies.
+          From the first sketch to the final release, I build products with care, clarity, and a focus on real-world
+          needs.</p>
+        <a class="outline-button" href="#contact">More about me <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>
+      </div>
+      <div class="about-stats reveal">
+        <article class="stat-card"><span class="stat-icon material-symbols-rounded">auto_awesome</span><strong>5+</strong><small>Projects built</small>
+        </article>
+        <article class="stat-card"><span class="stat-icon material-symbols-rounded">code</span><strong>3+</strong><small>Years learning &amp;
+            building</small></article>
+        <article class="stat-card"><span class="stat-icon material-symbols-rounded">widgets</span><strong>10+</strong><small>Technologies
+            explored</small></article>
+        <article class="stat-card"><span class="stat-icon material-symbols-rounded">verified</span><strong>100%</strong><small>Commitment to
+            quality</small></article>
+      </div>
+    </section>
 
-      <section class="skills-section" id="skills">
-        <div class="skills-heading reveal">
-          <p class="eyebrow">What I work with</p>
-          <h2>Technologies I <span>master.</span></h2>
-          <p>A toolkit for turning ideas into fast, polished, dependable products.</p>
-        </div>
-        <div class="skills-grid reveal">
-          <article class="skill-meter"><div><strong>React Native</strong><span>Mobile development</span><b>90%</b></div><i><span style="width:90%"></span></i></article>
-          <article class="skill-meter"><div><strong>JavaScript</strong><span>Application logic</span><b>88%</b></div><i><span style="width:88%"></span></i></article>
-          <article class="skill-meter"><div><strong>React</strong><span>Web interfaces</span><b>85%</b></div><i><span style="width:85%"></span></i></article>
-          <article class="skill-meter"><div><strong>Node.js &amp; APIs</strong><span>Backend development</span><b>75%</b></div><i><span style="width:75%"></span></i></article>
-          <article class="skill-meter"><div><strong>UI / UX</strong><span>Product experience</span><b>80%</b></div><i><span style="width:80%"></span></i></article>
-          <article class="skill-meter"><div><strong>Git &amp; Deployment</strong><span>Shipping products</span><b>78%</b></div><i><span style="width:78%"></span></i></article>
-        </div>
-      </section>
+    <section class="skills-section" id="skills">
+      <div class="skills-heading reveal">
+        <p class="eyebrow">What I work with</p>
+        <h2>Technologies I <span>master.</span></h2>
+        <p>A toolkit for turning ideas into fast, polished, dependable products.</p>
+      </div>
+      <div class="skills-grid reveal">
+        <article class="skill-meter">
+          <div><strong>React Native</strong><span>Mobile development</span><b>90%</b></div><i><span
+              style="width:90%"></span></i>
+        </article>
+        <article class="skill-meter">
+          <div><strong>JavaScript</strong><span>Application logic</span><b>88%</b></div><i><span
+              style="width:88%"></span></i>
+        </article>
+        <article class="skill-meter">
+          <div><strong>React</strong><span>Web interfaces</span><b>85%</b></div><i><span style="width:85%"></span></i>
+        </article>
+        <article class="skill-meter">
+          <div><strong>Node.js &amp; APIs</strong><span>Backend development</span><b>75%</b></div><i><span
+              style="width:75%"></span></i>
+        </article>
+        <article class="skill-meter">
+          <div><strong>UI / UX</strong><span>Product experience</span><b>80%</b></div><i><span
+              style="width:80%"></span></i>
+        </article>
+        <article class="skill-meter">
+          <div><strong>Git &amp; Deployment</strong><span>Shipping products</span><b>78%</b></div><i><span
+              style="width:78%"></span></i>
+        </article>
+      </div>
+    </section>
 
-      <section class="work-section" id="work">
-        <div class="section-heading reveal">
-          <div>
-            <p class="eyebrow">Selected work</p>
-            <h2>Selected projects.</h2>
-            <p class="work-intro">A closer look at the products I’ve designed and built.</p>
-          </div>
-          <div class="project-filters" aria-label="Filter projects">
-            <button class="active" type="button" data-filter="all">All</button>
-            <button type="button" data-filter="mobile">Mobile</button>
-            <button type="button" data-filter="web">Web</button>
-          </div>
+    <section class="work-section" id="work">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">My work</p>
+          <h2>Selected work</h2>
+          <p class="work-intro">A selection of products I’ve designed, built, and helped ship.</p>
         </div>
+        <div class="project-filters" aria-label="Filter projects">
+          <button class="active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="mobile" aria-pressed="false">Mobile</button>
+          <button type="button" data-filter="web" aria-pressed="false">Web</button>
+        </div>
+      </div>
 
-        <div class="project-grid">
-          <article class="project-card reveal" data-category="mobile">
-            <div class="project-visual visual-blue">
-              <span class="project-index">01</span>
-              <div class="project-status">Completed</div>
-              <div class="ess-gallery" aria-label="ESS attendance terminal screenshots">
-                <img class="ess-shot ess-shot-back" src="assets/ess/qr-punch.png" alt="ESS QR punch station" />
-                <img class="ess-shot ess-shot-main" src="assets/ess/attendance-terminal.png" alt="ESS face attendance terminal" />
-                <img class="ess-shot ess-shot-front" src="assets/ess/manual-punch.png" alt="ESS manual punch station" />
-              </div>
-            </div>
-            <div class="project-info">
-              <div>
-                <p>Mobile application</p>
-                <h3>ESS Attendance Terminal</h3>
-                <p class="project-description">Employee attendance, face verification, and terminal management.</p>
-                <div class="project-tags"><span>React Native</span><span>Face Scan</span><span>QR / OTP</span></div>
-              </div>
-              <span class="project-complete"><span aria-hidden="true">✓</span> Completed</span>
-            </div>
-          </article>
-
+      <div class="project-group personal-projects" aria-labelledby="personal-projects-title">
+        <div class="project-group-heading">
+          <p class="eyebrow">Personal projects</p>
+          <h3 id="personal-projects-title">Built independently</h3>
+          <p class="project-group-intro">Ideas turned into useful, polished digital products.</p>
+        </div>
+        <div class="project-grid" id="personal-project-grid">
           <article class="project-card reveal" data-category="web">
             <div class="project-visual visual-peach">
-              <span class="project-index">02</span>
-              <div class="project-status">Live platform</div>
-              <div class="browser-mock">
-                <div class="browser-top"><i></i><i></i><i></i></div>
-                <div class="store-layout">
-                  <div class="store-sidebar"></div>
-                  <div class="store-content">
-                    <div class="store-banner"></div>
-                    <div class="store-products"><i></i><i></i><i></i></div>
-                  </div>
-                </div>
-              </div>
+              <span class="project-index">01</span>
+              <div class="project-status">Live deployment</div>
+              <img class="project-preview-image" src="assets/dawacare-preview.jpg"
+                alt="DawaCare medicine delivery website homepage" width="890" height="556" />
             </div>
             <div class="project-info">
               <div>
-                <p>Web platform</p>
-                <h3>Medicine Delivery</h3>
-                <p class="project-description">Medicine ordering, pharmacy operations, rider dispatch, and tracking.</p>
+                <p>Healthcare platform</p>
+                <h3>DawaCare</h3>
+                <p class="project-description">Browse pharmacy essentials, check local availability, and arrange
+                  neighbourhood delivery.</p>
                 <div class="project-tags"><span>React</span><span>Node.js</span><span>Supabase</span></div>
               </div>
-              <a class="project-arrow" href="https://github.com/Haseeb12364/online-medicine-delivery-platform-website" target="_blank" rel="noopener" aria-label="View Medicine Delivery project">↗</a>
-            </div>
-          </article>
-
-          <article class="project-card reveal" data-category="mobile">
-            <div class="project-visual visual-mint">
-              <span class="project-index">03</span>
-              <div class="project-status">Completed</div>
-              <img class="workwise-post" src="assets/workwise/workwise-post.jpg" alt="WorkWise project walkthrough from LinkedIn" />
-            </div>
-            <div class="project-info">
-              <div>
-                <p>Project management platform</p>
-                <h3>WorkWise</h3>
-                <p class="project-description">One connected React Native app for chat, project tracking, tasks, issues, and analytics.</p>
-                <p class="project-platform"><span aria-hidden="true">▶</span> Available on Google Play</p>
-                <div class="project-tags"><span>React Native</span><span>Real-time Chat</span><span>Analytics</span></div>
-              </div>
-              <span class="project-complete"><span aria-hidden="true">✓</span> Completed</span>
+              <a class="project-arrow" href="https://online-medicine-delivery-platform-w.vercel.app/"
+                target="_blank" rel="noopener" aria-label="View DawaCare live website"><span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>
             </div>
           </article>
 
           <article class="project-card reveal" data-category="web">
             <div class="project-visual visual-mint">
-              <span class="project-index">04</span>
+              <span class="project-index">02</span>
               <div class="project-status">Live project</div>
               <div class="noisora-preview">
-                <img class="noisora-preview-art" src="assets/noisora/noisora-hero.png" alt="Noisora music app hero artwork" />
+                <img class="noisora-preview-art" src="assets/noisora/noisora-hero.png"
+                  alt="Noisora music app hero artwork" />
                 <div class="noisora-preview-brand">
                   <img src="assets/noisora/noisora-wordmark.png" alt="Noisora" />
                   <span>Music, made personal.</span>
@@ -190,58 +181,148 @@
               <div>
                 <p>Mobile &amp; web experience</p>
                 <h3>Noisora</h3>
-                <p class="project-description">A polished digital experience for discovering, sharing, and enjoying audio content.</p>
+                <p class="project-description">A polished digital experience for discovering, sharing, and enjoying
+                  audio content.</p>
                 <div class="project-tags"><span>JavaScript</span><span>Responsive UI</span><span>Web App</span></div>
               </div>
-              <a class="project-arrow" href="https://noisora.vercel.app" target="_blank" rel="noopener" aria-label="View Noisora website">↗</a>
+              <a class="project-arrow" href="https://noisora.vercel.app" target="_blank" rel="noopener"
+                aria-label="View Noisora website"><span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>
             </div>
           </article>
 
           <article class="project-card reveal" data-category="web">
             <div class="project-visual visual-purple">
-              <span class="project-index">05</span>
-              <div class="project-status">Business system</div>
-              <div class="pos-mock">
-                <div class="pos-side"></div>
-                <div class="pos-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="pos-cart"></div>
-              </div>
+              <span class="project-index">03</span>
+              <div class="project-status">Live POS demo</div>
+              <img class="project-preview-image" src="assets/pos-five-liard-preview.jpg"
+                alt="LumaLoaf bakery point-of-sale menu and register" width="890" height="556" />
             </div>
             <div class="project-info">
               <div>
                 <p>Point of sale</p>
-                <h3>POS System</h3>
-                <p class="project-description">Inventory, sales, checkout, and point-of-sale management system.</p>
+                <h3>LumaLoaf POS</h3>
+                <p class="project-description">A bakery POS demo with a searchable menu, product catalog, and live
+                  register order.</p>
                 <div class="project-tags"><span>JavaScript</span><span>Inventory</span><span>Sales</span></div>
               </div>
-              <a class="project-arrow" href="https://github.com/Haseeb12364/ProductBank" target="_blank" rel="noopener" aria-label="View POS-related project">↗</a>
+              <a class="project-arrow" href="https://pos-five-liard.vercel.app/demo" target="_blank" rel="noopener"
+                aria-label="View LumaLoaf POS demo"><span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <section class="project-group company-projects" aria-labelledby="company-projects-title">
+        <div class="project-group-heading">
+          <p class="eyebrow">Company work</p>
+          <h3 id="company-projects-title">Built with NITSEL</h3>
+          <p class="project-group-intro">Company products I helped bring to life and ship on Google Play.</p>
+        </div>
+        <div class="project-grid" id="company-project-grid">
+          <article class="project-card company-logo-card reveal" data-category="mobile">
+            <div class="project-visual company-logo-visual visual-blue">
+              <img class="company-logo" src="assets/ess/flowwise-app-icon.png" alt="FlowWise Terminal app icon" />
+            </div>
+            <div class="project-info">
+              <div>
+                <p class="project-company">NITSEL Pvt Ltd</p>
+                <h3>FlowWise Terminal</h3>
+                <p class="project-description">A streamlined employee attendance app for manual and QR code punching,
+                  with secure admin controls.</p>
+                <a class="project-platform" href="https://play.google.com/store/apps/details?id=com.essqr"
+                  target="_blank" rel="noopener"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Available on Google Play</a>
+                <div class="project-tags"><span>React Native</span><span>Manual Punch</span><span>QR Punch</span></div>
+              </div>
+              <span class="project-complete"><span class="material-symbols-rounded" aria-hidden="true">check</span> Completed</span>
+            </div>
+          </article>
+
+          <article class="project-card company-logo-card reveal" data-category="mobile">
+            <div class="project-visual company-logo-visual visual-mint">
+              <img class="company-logo" src="assets/workwise/workwise-app-icon.png" alt="WorkWise OS app icon" />
+            </div>
+            <div class="project-info">
+              <div>
+                <p class="project-company">NITSEL Pvt Ltd</p>
+                <h3>WorkWise OS</h3>
+                <p class="project-description">An all-in-one operating system for teams, covering projects, tasks,
+                  issues, chat, reports, and analytics.</p>
+                <a class="project-platform" href="https://play.google.com/store/apps/details?id=com.workwiseos"
+                  target="_blank" rel="noopener"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Available on Google Play</a>
+                <div class="project-tags"><span>React Native</span><span>Team Chat</span><span>Analytics</span></div>
+              </div>
+              <span class="project-complete"><span class="material-symbols-rounded" aria-hidden="true">check</span> Completed</span>
             </div>
           </article>
         </div>
       </section>
+      <p id="project-data-status" class="project-data-status" role="status" hidden></p>
+    </section>
 
-      <section class="contact-section" id="contact">
-        <div class="contact-copy reveal">
-          <p class="eyebrow">Have a project in mind?</p>
-          <h2>Let’s create something<br /><em>worth remembering.</em></h2>
+    <section class="contact-section" id="contact">
+      <div class="contact-copy reveal">
+        <p class="eyebrow">Have a project in mind?</p>
+        <h2>Let’s create something<br /><em>worth remembering.</em></h2>
+      </div>
+      <div class="contact-panel reveal">
+        <div class="contact-form-heading">
+          <p class="eyebrow">Start a conversation</p>
+          <h3>Tell me about your project</h3>
         </div>
-        <div class="contact-panel reveal">
-          <a class="contact-email" href="mailto:haseebahmadkharal7@gmail.com">
-            <span>haseebahmadkharal7@gmail.com</span><b aria-hidden="true">↗</b>
-          </a>
-          <div class="social-links">
-            <a href="https://www.linkedin.com/in/haseeb-ahmad-377684362" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
-            <a href="https://github.com/Haseeb12364" target="_blank" rel="noopener">GitHub <span>↗</span></a>
+        <form class="contact-form" id="contact-form">
+          <div class="contact-form-row">
+            <div class="contact-field">
+              <label for="contact-name">Your name</label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="100" placeholder="Jane Smith" required />
+            </div>
+            <div class="contact-field">
+              <label for="contact-email">Email address</label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="jane@company.com" required />
+            </div>
           </div>
+          <div class="contact-field">
+            <label for="contact-service">What can I help with?</label>
+            <select id="contact-service" name="service" required>
+              <option value="" selected disabled>Select a service</option>
+              <option>Mobile app development</option>
+              <option>Web development</option>
+              <option>Google AdSense readiness</option>
+              <option>Web or app QA testing</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="contact-field">
+            <label for="contact-message">A little about your project</label>
+            <textarea id="contact-message" name="message" rows="4" minlength="5" maxlength="2000"
+              placeholder="What are you looking to build or improve?" required></textarea>
+          </div>
+          <button class="contact-submit" type="submit">
+            Send project request <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </button>
+          <p class="contact-form-note">Your request is sent securely and is visible only to the portfolio admin.</p>
+          <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite" hidden></p>
+        </form>
+        <a class="contact-email" href="mailto:haseebahmadkharal7@gmail.com">
+          <span>Or email haseebahmadkharal7@gmail.com</span><b class="material-symbols-rounded" aria-hidden="true">arrow_outward</b>
+        </a>
+        <div class="social-links">
+          <a href="https://www.linkedin.com/in/haseeb-ahmad-377684362" target="_blank" rel="noopener">LinkedIn
+            <span class="material-symbols-rounded">arrow_outward</span></a>
+          <a href="https://github.com/Haseeb12364" target="_blank" rel="noopener">GitHub <span class="material-symbols-rounded">arrow_outward</span></a>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
+  </main>
 
-    <footer>
-      <p>© <span id="year"></span> Haseeb Ahmad</p>
-      <a href="#home">Back to top ↑</a>
-    </footer>
+  <footer>
+    <p>© <span id="year"></span> HaseebTech Ahmad</p>
+    <a href="admin.html">Admin</a>
+    <a href="#home">Back to top <span class="material-symbols-rounded" aria-hidden="true">north</span></a>
+  </footer>
 
-    <script src="script.js"></script>
-  </body>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=20261229-6"></script>
+  <script src="script.js?v=20261229-5"></script>
+</body>
+
 </html>
