@@ -8,6 +8,14 @@ const projectList = document.querySelector("#admin-project-list");
 const requestList = document.querySelector("#admin-request-list");
 const requestMessage = document.querySelector("#admin-request-message");
 const refreshRequestsButton = document.querySelector("#refresh-requests-button");
+const requestDetailsDialog = document.querySelector("#request-details-dialog");
+const meetingSettingsToggle = document.querySelector("#meeting-auto-scheduling");
+const meetingSettingsStatus = document.querySelector("#meeting-settings-status");
+const meetingScheduleSummary = document.querySelector("#meeting-schedule-summary");
+const saveMeetingSettingsButton = document.querySelector("#save-meeting-settings");
+const meetingBookingList = document.querySelector("#meeting-booking-list");
+const meetingBookingsMessage = document.querySelector("#meeting-bookings-message");
+const refreshMeetingsButton = document.querySelector("#refresh-meetings-button");
 let adminSupabase;
 let savedProjects = [];
 
@@ -174,13 +182,34 @@ function renderContactRequests(requests) {
     email.className = "admin-request-email";
     email.href = `mailto:${request.email}`;
     email.textContent = request.email;
-    const message = document.createElement("p");
-    message.className = "admin-request-body";
-    message.textContent = request.message;
+    const preview = document.createElement("p");
+    preview.className = "admin-request-body";
+    preview.textContent = request.message.length > 150
+      ? `${request.message.slice(0, 147)}...`
+      : request.message;
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "admin-request-open";
+    open.textContent = "Open request";
+    open.addEventListener("click", () => openRequestDetails(request));
 
-    item.append(heading, meta, email, message);
+    item.append(heading, meta, email, preview, open);
     requestList.append(item);
   });
+}
+
+function openRequestDetails(request) {
+  document.querySelector("#request-detail-name").textContent = request.name;
+  const email = document.querySelector("#request-detail-email");
+  email.href = `mailto:${request.email}`;
+  email.textContent = request.email;
+  document.querySelector("#request-detail-service").textContent = request.service;
+  const receivedDate = new Date(request.created_at);
+  document.querySelector("#request-detail-date").textContent = Number.isNaN(receivedDate.valueOf())
+    ? "Date unavailable"
+    : receivedDate.toLocaleString();
+  document.querySelector("#request-detail-message").textContent = request.message;
+  requestDetailsDialog.showModal();
 }
 
 async function loadContactRequests() {
@@ -204,6 +233,245 @@ async function loadContactRequests() {
   } finally {
     refreshRequestsButton.disabled = false;
   }
+}
+
+function formatMeetingTime(value, timeZone) {
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) return "Time unavailable";
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone
+  }).format(date);
+}
+
+function renderMeetingBookings(bookings) {
+  meetingBookingList.replaceChildren();
+  if (!bookings.length) {
+    const empty = document.createElement("p");
+    empty.className = "admin-empty-list";
+    empty.textContent = "No client meetings have been booked yet.";
+    meetingBookingList.append(empty);
+    return;
+  }
+
+  bookings.forEach((booking) => {
+    const item = document.createElement("article");
+    item.className = "admin-meeting-item";
+    const heading = document.createElement("div");
+    heading.className = "admin-meeting-heading";
+    const title = document.createElement("h3");
+    title.textContent = booking.name;
+    const status = document.createElement("span");
+    status.className = `admin-meeting-status is-${booking.status}`;
+    status.textContent = {
+      pending: "Needs admin approval",
+      confirming: "Confirmation in progress",
+      confirmed: "Confirmed",
+      declined: "Declined",
+      completed: "Completed"
+    }[booking.status] || booking.status;
+    heading.append(title, status);
+
+    const time = document.createElement("p");
+    time.className = "admin-meeting-time";
+    time.textContent = formatMeetingTime(booking.start_at, booking.timezone);
+    const service = document.createElement("p");
+    service.className = "admin-meeting-service";
+    service.textContent = booking.service;
+    const email = document.createElement("a");
+    email.className = "admin-request-email";
+    email.href = `mailto:${booking.email}`;
+    email.textContent = booking.email;
+    const summary = document.createElement("p");
+    summary.className = "admin-meeting-summary";
+    summary.textContent = booking.project_summary;
+    item.append(heading, time, service, email, summary);
+
+    if (booking.meeting_url) {
+      const meetingLink = document.createElement("a");
+      meetingLink.className = "admin-meeting-link";
+      meetingLink.href = booking.meeting_url;
+      meetingLink.target = "_blank";
+      meetingLink.rel = "noopener noreferrer";
+      meetingLink.textContent = "Open meeting";
+      item.append(meetingLink);
+    }
+
+    const adminNotification = document.createElement("p");
+    adminNotification.className = `admin-notification-status is-${booking.admin_notification_status}`;
+    adminNotification.textContent = booking.admin_notification_status === "sent"
+      ? "Admin email sent"
+      : booking.admin_notification_status === "failed"
+        ? `Admin email failed: ${booking.admin_notification_error || "check Supabase function logs"}`
+        : "Admin email pending";
+    item.append(adminNotification);
+
+    const clientNotification = document.createElement("p");
+    clientNotification.className = `admin-notification-status is-${booking.client_confirmation_status}`;
+    clientNotification.textContent = booking.client_confirmation_status === "sent"
+      ? booking.status === "declined"
+        ? "Client notified that the request was declined"
+        : "Client confirmation email sent"
+      : booking.client_confirmation_status === "failed"
+        ? `Client email failed: ${booking.client_confirmation_error || "check Supabase function logs"}`
+        : booking.status === "pending"
+          ? "Client email will be sent after admin confirmation"
+          : "Client email pending";
+    item.append(clientNotification);
+
+    if (booking.status === "pending") {
+      const actions = document.createElement("div");
+      actions.className = "admin-meeting-actions";
+      const confirm = document.createElement("button");
+      confirm.type = "button";
+      confirm.className = "admin-request-open";
+      confirm.textContent = "Confirm and email client";
+      confirm.addEventListener("click", () => reviewMeeting(booking, "confirm"));
+      const decline = document.createElement("button");
+      decline.type = "button";
+      decline.className = "admin-delete-button";
+      decline.textContent = "Decline request";
+      decline.addEventListener("click", () => reviewMeeting(booking, "decline"));
+      actions.append(confirm, decline);
+      item.append(actions);
+    } else if (booking.status === "confirming") {
+      const confirmation = document.createElement("p");
+      confirmation.className = "admin-meeting-summary";
+      confirmation.textContent = "Google Calendar is processing this confirmation.";
+      item.append(confirmation);
+    } else if (booking.status === "confirmed" && booking.client_confirmation_status === "failed") {
+      const resend = document.createElement("button");
+      resend.type = "button";
+      resend.className = "admin-request-open";
+      resend.textContent = "Resend client email";
+      resend.addEventListener("click", () => reviewMeeting(booking, "resend"));
+      item.append(resend);
+    }
+
+    if (booking.status === "confirmed") {
+      const complete = document.createElement("button");
+      complete.type = "button";
+      complete.className = "admin-request-open";
+      complete.textContent = "Mark meeting complete";
+      complete.addEventListener("click", () => reviewMeeting(booking, "complete"));
+      item.append(complete);
+    }
+    meetingBookingList.append(item);
+  });
+}
+
+function setMeetingBookingsMessage(message, kind) {
+  meetingBookingsMessage.textContent = message;
+  meetingBookingsMessage.dataset.kind = kind || "";
+}
+
+async function loadMeetingBookings() {
+  refreshMeetingsButton.disabled = true;
+  setMeetingBookingsMessage("Loading client meetings...");
+  try {
+    const { data, error } = await adminSupabase
+      .from("meeting_bookings")
+      .select("id, name, email, service, project_summary, start_at, end_at, timezone, status, meeting_url, admin_notification_status, admin_notification_error, client_confirmation_status, client_confirmation_error")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    renderMeetingBookings(data);
+    setMeetingBookingsMessage(`Showing ${data.length} client meeting${data.length === 1 ? "" : "s"}.`);
+  } catch (error) {
+    meetingBookingList.replaceChildren();
+    setMeetingBookingsMessage(
+      `Could not load client meetings. Run supabase/meeting-bookings.sql and deploy the booking functions. Details: ${error.message || error}`,
+      "error"
+    );
+  } finally {
+    refreshMeetingsButton.disabled = false;
+  }
+}
+
+async function loadMeetingSettings() {
+  try {
+    const { data, error } = await adminSupabase
+      .from("meeting_settings")
+      .select("enabled, timezone, weekdays, opening_time, closing_time, slot_minutes")
+      .eq("id", 1)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("No meeting settings row was found.");
+    meetingSettingsToggle.checked = data.enabled;
+    const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const days = data.weekdays.map((day) => dayNames[day - 1]).filter(Boolean).join(", ");
+    meetingScheduleSummary.textContent =
+      `${days}, ${data.opening_time.slice(0, 5)}-${data.closing_time.slice(0, 5)} ${data.timezone}, ${data.slot_minutes}-minute meetings.`;
+    meetingSettingsStatus.textContent = "Schedule is ready. Configure Google Calendar and email secrets before enabling.";
+    meetingSettingsStatus.dataset.kind = "";
+  } catch (error) {
+    meetingSettingsStatus.textContent = `Could not load meeting settings. Run supabase/meeting-bookings.sql. Details: ${error.message || error}`;
+    meetingSettingsStatus.dataset.kind = "error";
+    saveMeetingSettingsButton.disabled = true;
+  }
+}
+
+async function saveMeetingSettings() {
+  saveMeetingSettingsButton.disabled = true;
+  meetingSettingsStatus.textContent = "Saving meeting settings...";
+  meetingSettingsStatus.dataset.kind = "";
+  try {
+    const { error } = await adminSupabase
+      .from("meeting_settings")
+      .update({
+        enabled: meetingSettingsToggle.checked,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", 1);
+    if (error) throw error;
+    meetingSettingsStatus.textContent = meetingSettingsToggle.checked
+      ? "Automatic scheduling is enabled."
+      : "Automatic scheduling is disabled.";
+    meetingSettingsStatus.dataset.kind = "success";
+  } catch (error) {
+    meetingSettingsStatus.textContent = `Could not save meeting settings: ${error.message || error}`;
+    meetingSettingsStatus.dataset.kind = "error";
+  } finally {
+    saveMeetingSettingsButton.disabled = false;
+  }
+}
+
+async function reviewMeeting(booking, action) {
+  setMeetingBookingsMessage(
+    action === "confirm" ? "Confirming meeting and emailing the client..." : "Updating meeting request..."
+  );
+  let finalMessage;
+  let finalKind = "";
+  try {
+    const { data, error } = await adminSupabase.functions.invoke("meeting-confirm", {
+      body: { id: booking.id, action }
+    });
+    if (error) {
+      let message = error.message || "The meeting request could not be updated.";
+      if (error.context?.json) {
+        try {
+          const details = await error.context.json();
+          if (details.error) message = details.error;
+        } catch {
+          message = error.message || message;
+        }
+      }
+      throw new Error(message);
+    }
+    finalMessage = data?.client_notified === false
+        ? "Meeting status updated, but the client email failed. Check the notification status and retry."
+        : action === "confirm"
+          ? "Meeting confirmed and client email sent."
+          : action === "decline"
+            ? "Request declined and the client was notified."
+            : "Meeting updated.";
+  } catch (error) {
+    finalMessage = error.message || "The meeting request could not be updated.";
+    finalKind = "error";
+  }
+  await loadMeetingBookings();
+  if (finalMessage) setMeetingBookingsMessage(finalMessage, finalKind);
 }
 
 async function verifyAdmin(session) {
@@ -234,7 +502,11 @@ async function verifyAdmin(session) {
   } catch (error) {
     setAdminMessage(`Could not load saved projects: ${error.message || error}`, "error");
   }
-  await loadContactRequests();
+  await Promise.all([
+    loadContactRequests(),
+    loadMeetingBookings(),
+    loadMeetingSettings()
+  ]);
 }
 
 document.querySelector("#login-form").addEventListener("submit", async (event) => {
@@ -265,6 +537,34 @@ document.querySelector("#sign-out-button").addEventListener("click", async () =>
 
 document.querySelector("#reset-form-button").addEventListener("click", clearProjectForm);
 refreshRequestsButton.addEventListener("click", loadContactRequests);
+refreshMeetingsButton.addEventListener("click", loadMeetingBookings);
+saveMeetingSettingsButton.addEventListener("click", saveMeetingSettings);
+
+const workspaceTabs = [
+  { button: document.querySelector("#clients-tab"), panel: document.querySelector("#clients-view") },
+  { button: document.querySelector("#projects-tab"), panel: document.querySelector("#projects-view") }
+];
+workspaceTabs.forEach(({ button }) => {
+  button.addEventListener("click", () => {
+    workspaceTabs.forEach((tab) => {
+      const selected = tab.button === button;
+      tab.button.setAttribute("aria-selected", String(selected));
+      tab.panel.hidden = !selected;
+    });
+  });
+  button.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const currentIndex = workspaceTabs.findIndex((tab) => tab.button === button);
+    const nextIndex = event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? workspaceTabs.length - 1
+        : (currentIndex + (event.key === "ArrowRight" ? 1 : workspaceTabs.length - 1)) % workspaceTabs.length;
+    workspaceTabs[nextIndex].button.click();
+    workspaceTabs[nextIndex].button.focus();
+  });
+});
 
 async function uploadProjectImage(file) {
   if (!file || !file.name) return "";
@@ -383,12 +683,13 @@ async function initializeAdmin() {
     setAdminMessage("Supabase is not configured yet. The public portfolio still shows its saved preview projects.", "info");
     return;
   }
-  if (!window.supabase?.createClient) {
+  const supabaseClient = window.getPortfolioSupabaseClient?.();
+  if (!supabaseClient) {
     setAdminMessage("The Supabase client could not load. Check your internet connection and refresh.", "error");
     return;
   }
 
-  adminSupabase = window.supabase.createClient(adminConfig.url, adminConfig.anonKey);
+  adminSupabase = supabaseClient;
   const { data, error } = await adminSupabase.auth.getSession();
   if (error) {
     setAdminMessage(`Could not check your sign-in: ${error.message}`, "error");

@@ -175,7 +175,11 @@ async function loadDatabaseProjects() {
     return;
   }
 
-  const supabase = window.supabase.createClient(config.url, config.anonKey);
+  const supabase = window.getPortfolioSupabaseClient?.();
+  if (!supabase) {
+    showProjectDataStatus("The database client could not load. Check your internet connection and refresh.", "error");
+    return;
+  }
   try {
     const { data, error } = await supabase
       .from("projects")
@@ -216,7 +220,8 @@ contactForm?.addEventListener("submit", async (event) => {
     status.hidden = false;
     return;
   }
-  if (!window.supabase?.createClient) {
+  const supabase = window.getPortfolioSupabaseClient?.();
+  if (!supabase) {
     status.textContent = "The database client could not load. Please try again or use the email link below.";
     status.dataset.kind = "error";
     status.hidden = false;
@@ -242,9 +247,7 @@ contactForm?.addEventListener("submit", async (event) => {
   status.hidden = true;
 
   try {
-    const { error } = await window.supabase.createClient(config.url, config.anonKey)
-      .from("contact_requests")
-      .insert(request);
+    const { error } = await supabase.from("contact_requests").insert(request);
     if (error) throw error;
     contactForm.reset();
     status.textContent = "Thanks for reaching out. Your request has been sent.";

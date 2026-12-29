@@ -6,10 +6,11 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 
 1. Create a Supabase project.
 2. Open **SQL Editor**, paste in `supabase/schema.sql`, and run it. This creates the projects table, public read/admin-only write policies, image bucket, and current portfolio projects.
-3. Run `supabase/contact-requests.sql` in the SQL Editor to create the private contact-request table and its row-level security policies. If the main schema is already installed, only this additional migration is needed.
-4. In **Authentication → Settings**, turn off public sign-ups.
-5. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
-6. In SQL Editor, allow that account to manage projects:
+3. Run `supabase/contact-requests.sql` in the SQL Editor to create the private contact-request table and its row-level security policies.
+4. Run `supabase/meeting-bookings.sql` to create the meeting schedule and private client-booking tables.
+5. In **Authentication → Settings**, turn off public sign-ups.
+6. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
+7. In SQL Editor, allow that account to manage projects:
 
    ```sql
    insert into public.portfolio_admins (user_id)
@@ -40,7 +41,53 @@ The anon key is designed to be used by the browser. Row-level security keeps unp
 
 The portfolio loads published database entries after configuration. If the database is not configured, the current HTML projects remain as a local preview. Database connection errors are shown on the portfolio instead of silently presenting the database as connected.
 
-## 4. Deploy the portfolio and admin separately on Vercel
+## 4. Configure automatic meetings
+
+The portfolio has a guided booking chat. When enabled, it proposes the next free 30-minute slot, Monday-Friday, 09:00-17:00 Asia/Karachi, up to 30 days ahead. The request stays pending and holds that time while the admin reviews it. The admin receives an email and can confirm or decline it from the dashboard. On confirmation, the system checks availability again, creates a Google Calendar event with a Google Meet link, sends the calendar invitation, and emails the client the confirmed time and link. The dashboard also records delivery status and allows the admin to resend a failed client email.
+
+### Google Calendar
+
+1. In Google Cloud Console, enable the Google Calendar API and create a service account.
+2. Create a JSON key for the service account. Keep the key private; do not commit it or paste it into the website.
+3. Share the calendar you want to use with the service account email and grant permission to make changes to events and create Google Meet links. Copy the calendar ID from Google Calendar settings.
+
+### Admin notification email
+
+Create a Resend account, verify a sending domain/address, and create an API key. The sender address must be authorized by Resend.
+
+### Deploy Supabase Edge Functions and set secrets
+
+Install/use the Supabase CLI, link this folder to the existing Supabase project, and deploy both functions:
+
+```sh
+supabase link --project-ref YOUR_PROJECT_REF
+supabase functions deploy meeting-book
+supabase functions deploy meeting-confirm
+```
+
+In **Supabase Dashboard → Edge Functions → Secrets**, add these values. The Supabase URL and service-role key are provided to Edge Functions by Supabase; do not add either to browser code.
+
+| Secret | Value |
+| --- | --- |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Service account email from Google Cloud |
+| `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the service account JSON |
+| `GOOGLE_CALENDAR_ID` | Calendar ID to check and add events to |
+| `RESEND_API_KEY` | Resend API key |
+| `RESEND_FROM_EMAIL` | Verified sender, for example `Portfolio <meetings@example.com>` |
+| `ADMIN_NOTIFICATION_EMAIL` | `haseebahmadkharal7@gmail.com` |
+| `ADMIN_SITE_URL` | Exact URL of the separate admin Vercel project |
+| `ALLOWED_ORIGINS` | Comma-separated portfolio and admin URLs, for example `https://your-portfolio.vercel.app,https://your-admin.vercel.app` |
+
+After the secrets are saved, sign in to the admin panel, open **Clients**, and enable automatic client meeting booking. The feature is off by default. If a time is taken before approval, the request is moved to the next free time and the admin is asked to review it again. If configuration or email delivery fails, the dashboard reports the problem and allows retrying a failed client confirmation email.
+
+## 5. Manage requests and clients
+
+- Open `admin.html` locally or at your deployed admin site and sign in.
+- Review incoming inquiries and meeting requests in **Clients**; open a request to view its details.
+- Confirm or decline a pending meeting. Confirming creates the calendar event and Meet link, then emails the client; resend failed confirmation emails from the meeting card.
+- Manage portfolio entries under **Projects**. Select an image to upload it to Supabase Storage, or enter an existing image URL.
+
+## 6. Deploy the portfolio and admin separately on Vercel
 
 Create two Vercel projects from this same GitHub repository. Set the root directory to `.` for both projects.
 
@@ -58,4 +105,4 @@ Create two Vercel projects from this same GitHub repository. Set the root direct
 
 The build scripts default to `https://haseebtech-portfolio.vercel.app` and `https://haseebtech-admin.vercel.app`. Set the environment variables to the actual Vercel URLs if you choose different project names or custom domains, then redeploy both projects.
 
-Add both production URLs to **Authentication → URL Configuration → Redirect URLs** in Supabase, and set the portfolio URL as the **Site URL**. After deployment, verify portfolio projects, admin sign-in, project management, and contact requests.
+Add both production URLs to **Authentication → URL Configuration → Redirect URLs** in Supabase, and set the portfolio URL as the **Site URL**. Set the portfolio URL in `ALLOWED_ORIGINS`. After deployment, verify portfolio projects, admin sign-in, project management, contact request details, meeting availability, client bookings, and admin email notifications.

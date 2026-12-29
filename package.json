@@ -1,8 +1,10 @@
 {
   "name": "haseebtech-portfolio",
   "private": true,
+  "type": "module",
   "scripts": {
     "build:portfolio": "node scripts/build-vercel.mjs portfolio",
-    "build:admin": "node scripts/build-vercel.mjs admin"
+    "build:admin": "node scripts/build-vercel.mjs admin",
+    "test:meetings": "node --test scripts/meeting.test.mjs"
   }
 }

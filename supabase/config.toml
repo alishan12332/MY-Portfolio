@@ -1,0 +1,5 @@
+[functions.meeting-book]
+verify_jwt = false
+
+[functions.meeting-confirm]
+verify_jwt = true

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=20261229-7" />
-  <link rel="stylesheet" href="admin.css?v=20261229-5" />
+  <link rel="stylesheet" href="admin.css?v=20261229-7" />
 </head>
 
 <body class="admin-page">
@@ -33,7 +33,7 @@
       <h2>Connect the project database</h2>
       <p>The admin panel is ready, but it needs your Supabase project before sign-in or database changes can work.</p>
       <ol>
-        <li>Run <code>supabase/schema.sql</code> and <code>supabase/contact-requests.sql</code> in the Supabase SQL Editor.</li>
+        <li>Run <code>supabase/schema.sql</code>, <code>supabase/contact-requests.sql</code>, and <code>supabase/meeting-bookings.sql</code> in the Supabase SQL Editor.</li>
         <li>Create your admin email/password user and add it to <code>portfolio_admins</code> as described in <a href="supabase/SETUP.md">the setup guide</a>.</li>
         <li>Set the project URL and public anon key in <code>supabase-config.js</code>.</li>
       </ol>
@@ -66,6 +66,41 @@
         <button class="admin-secondary-button" id="sign-out-button" type="button">Sign out</button>
       </div>
 
+      <div class="admin-navigation" role="tablist" aria-label="Admin workspace">
+        <button id="clients-tab" type="button" role="tab" aria-controls="clients-view" aria-selected="true">Clients</button>
+        <button id="projects-tab" type="button" role="tab" aria-controls="projects-view" aria-selected="false">Projects</button>
+      </div>
+
+      <section class="admin-view" id="clients-view" role="tabpanel" aria-labelledby="clients-tab" tabindex="0">
+        <section class="admin-panel meeting-settings-panel" aria-labelledby="meeting-settings-title">
+          <div class="admin-panel-heading">
+            <div>
+              <p class="eyebrow">Automatic scheduling</p>
+              <h2 id="meeting-settings-title">Meeting availability</h2>
+            </div>
+          </div>
+          <label class="admin-checkbox meeting-enable-option">
+            <input id="meeting-auto-scheduling" type="checkbox" />
+            Enable automatic client meeting booking
+          </label>
+          <p class="meeting-schedule-summary" id="meeting-schedule-summary">Monday-Friday, 09:00-17:00 Asia/Karachi, 30-minute meetings.</p>
+          <p class="meeting-settings-status" id="meeting-settings-status" role="status" aria-live="polite"></p>
+          <p class="meeting-settings-help">The assistant proposes the next open time. You confirm it here; only then is the calendar invite and meeting link emailed to the client. Connect Google Calendar and email before enabling; see <a href="supabase/SETUP.md">the setup guide</a>.</p>
+          <button class="admin-primary-button" id="save-meeting-settings" type="button">Save meeting settings</button>
+        </section>
+
+        <section class="admin-panel meeting-bookings-panel" aria-labelledby="meeting-bookings-title">
+          <div class="admin-panel-heading">
+            <div>
+              <p class="eyebrow">Appointments</p>
+              <h2 id="meeting-bookings-title">Client meetings</h2>
+            </div>
+            <button class="admin-text-button" id="refresh-meetings-button" type="button">Refresh</button>
+          </div>
+          <p class="meeting-bookings-message" id="meeting-bookings-message" role="status" aria-live="polite"></p>
+          <div class="meeting-booking-list" id="meeting-booking-list"></div>
+        </section>
+
       <section class="admin-panel contact-requests-panel" aria-labelledby="contact-requests-title">
         <div class="admin-panel-heading">
           <div>
@@ -77,7 +112,9 @@
         <p class="admin-request-message" id="admin-request-message" role="status" aria-live="polite"></p>
         <div class="admin-request-list" id="admin-request-list"></div>
       </section>
+      </section>
 
+      <section class="admin-view" id="projects-view" role="tabpanel" aria-labelledby="projects-tab" tabindex="0" hidden>
       <div class="admin-columns">
         <section class="admin-panel project-form-panel">
           <div class="admin-panel-heading">
@@ -182,12 +219,30 @@
           <div class="admin-project-list" id="admin-project-list"></div>
         </section>
       </div>
+      </section>
     </section>
+
+    <dialog class="admin-request-dialog" id="request-details-dialog" aria-labelledby="request-dialog-title">
+      <div class="admin-request-dialog-heading">
+        <div>
+          <p class="eyebrow">Client inquiry</p>
+          <h2 id="request-dialog-title">Request details</h2>
+        </div>
+        <form method="dialog"><button class="admin-dialog-close" aria-label="Close request details">Close</button></form>
+      </div>
+      <dl class="admin-request-detail-list">
+        <div><dt>Name</dt><dd id="request-detail-name"></dd></div>
+        <div><dt>Email</dt><dd><a id="request-detail-email"></a></dd></div>
+        <div><dt>Service</dt><dd id="request-detail-service"></dd></div>
+        <div><dt>Received</dt><dd id="request-detail-date"></dd></div>
+        <div><dt>Project details</dt><dd id="request-detail-message"></dd></div>
+      </dl>
+    </dialog>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=20261229-6"></script>
-  <script src="admin.js?v=20261229-5"></script>
+  <script src="supabase-config.js?v=20261229-7"></script>
+  <script src="admin.js?v=20261229-7"></script>
 </body>
 
 </html>

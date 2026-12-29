@@ -1,0 +1,271 @@
+import {
+  availableMeetingSlots,
+  corsHeaders,
+  createCalendarEvent,
+  deleteCalendarEvent,
+  getMeetingSettings,
+  isMeetingTimeAvailable,
+  jsonResponse,
+  sendAdminNotification,
+  sendClientMeetingEmail,
+  supabaseRequest
+} from "../_shared/meeting.js";
+
+async function isAdminCaller(env, authorization) {
+  const response = await fetch(
+    `${env.SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/rpc/is_portfolio_admin`,
+    {
+      method: "POST",
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: authorization,
+        "Content-Type": "application/json"
+      },
+      body: "{}"
+    }
+  );
+  if (!response.ok) throw new Error("Could not verify admin access.");
+  return await response.json() === true;
+}
+
+async function getBooking(env, id) {
+  const bookings = await supabaseRequest(
+    env,
+    `meeting_bookings?select=id,name,email,service,project_summary,start_at,end_at,timezone,status,google_event_id,meeting_url,admin_notification_status,client_confirmation_status,updated_at&id=eq.${encodeURIComponent(id)}`
+  );
+  return bookings?.[0] || null;
+}
+
+async function updateBooking(env, id, values, expectedStatus) {
+  const statusFilter = expectedStatus ? `&status=eq.${expectedStatus}` : "";
+  const bookings = await supabaseRequest(
+    env,
+    `meeting_bookings?id=eq.${encodeURIComponent(id)}${statusFilter}&select=id,name,email,service,project_summary,start_at,end_at,timezone,status,google_event_id,meeting_url,admin_notification_status,client_confirmation_status,updated_at`,
+    {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ ...values, updated_at: new Date().toISOString() })
+    }
+  );
+  return bookings?.[0] || null;
+}
+
+async function sendDeclineNotice(env, booking, settings) {
+  let clientNotified = false;
+  try {
+    await sendClientMeetingEmail(env, booking, settings, false);
+    clientNotified = true;
+  } catch (error) {
+    console.error("Client decline email failed:", error);
+  }
+  try {
+    await supabaseRequest(env, `meeting_bookings?id=eq.${encodeURIComponent(booking.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        client_confirmation_status: clientNotified ? "sent" : "failed",
+        client_confirmation_error: clientNotified ? null : "Check Resend configuration and Supabase function logs.",
+        updated_at: new Date().toISOString()
+      })
+    });
+  } catch (error) {
+    console.error("Could not save client email status:", error);
+  }
+  return clientNotified;
+}
+
+async function approveMeeting(env, booking, settings, headers) {
+  if (!await isMeetingTimeAvailable(
+    env,
+    settings,
+    booking.start_at,
+    booking.end_at,
+    booking.id
+  )) {
+    const alternatives = await availableMeetingSlots(env, settings, new Date(), booking.id);
+    if (alternatives.length) {
+      const next = alternatives[0];
+      const updated = await updateBooking(env, booking.id, {
+        start_at: next.start,
+        end_at: next.end,
+        timezone: settings.timezone,
+        status: "pending",
+        admin_notification_status: "pending",
+        admin_notification_error: null
+      });
+      if (!updated) throw new Error("Could not update the proposed meeting time.");
+      try {
+        await sendAdminNotification(env, updated, settings);
+        await supabaseRequest(env, `meeting_bookings?id=eq.${encodeURIComponent(booking.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            admin_notification_status: "sent",
+            admin_notification_error: null,
+            updated_at: new Date().toISOString()
+          })
+        });
+      } catch (error) {
+        console.error("Updated meeting proposal email failed:", error);
+      }
+      return jsonResponse({
+        error: "The original time is no longer free. A new time was proposed; review it and confirm again.",
+        booking: updated
+      }, 409, headers);
+    }
+    await updateBooking(env, booking.id, { status: "pending" });
+    return jsonResponse({ error: "That time is no longer free and no new times are available." }, 409, headers);
+  }
+
+  let event;
+  try {
+    event = await createCalendarEvent(env, booking, settings);
+  } catch (error) {
+    await updateBooking(env, booking.id, { status: "pending" });
+    throw error;
+  }
+  if (!event.meetingUrl) {
+    try {
+      await deleteCalendarEvent(env, event.id);
+    } catch (error) {
+      console.error("Could not remove event without a meeting link:", error);
+    }
+    await updateBooking(env, booking.id, { status: "pending" });
+    throw new Error("Google Calendar did not create a meeting link. Check your Calendar and Meet setup.");
+  }
+
+  let confirmed;
+  try {
+    confirmed = await updateBooking(env, booking.id, {
+      status: "confirmed",
+      google_event_id: event.id,
+      meeting_url: event.meetingUrl,
+      client_confirmation_status: "pending",
+      client_confirmation_error: null
+    }, "confirming");
+    if (!confirmed) throw new Error("Could not save the confirmed meeting.");
+  } catch (error) {
+    try {
+      await deleteCalendarEvent(env, event.id);
+    } catch (cleanupError) {
+      console.error("Could not clean up unconfirmed Google Calendar event:", cleanupError);
+    }
+    throw error;
+  }
+
+  let clientNotified = false;
+  try {
+    await sendClientMeetingEmail(env, confirmed, settings, true);
+    clientNotified = true;
+  } catch (error) {
+    console.error("Client meeting confirmation email failed:", error);
+  }
+  try {
+    await supabaseRequest(env, `meeting_bookings?id=eq.${encodeURIComponent(booking.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        client_confirmation_status: clientNotified ? "sent" : "failed",
+        client_confirmation_error: clientNotified ? null : "Check Resend configuration and Supabase function logs.",
+        updated_at: new Date().toISOString()
+      })
+    });
+  } catch (error) {
+    console.error("Could not save client confirmation email status:", error);
+  }
+  return jsonResponse({
+    booking: { ...confirmed, client_confirmation_status: clientNotified ? "sent" : "failed" },
+    client_notified: clientNotified
+  }, 200, headers);
+}
+
+Deno.serve(async (request) => {
+  const env = Deno.env.toObject();
+  const headers = corsHeaders(request, env);
+  if (!headers) return new Response("Origin is not allowed.", { status: 403 });
+  if (request.method === "OPTIONS") return new Response("ok", { headers });
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed." }, 405, headers);
+  }
+
+  const authorization = request.headers.get("authorization") || "";
+  let claimedBooking;
+  try {
+    if (!await isAdminCaller(env, authorization)) {
+      return jsonResponse({ error: "Only an authorized portfolio admin can update meeting requests." }, 403, headers);
+    }
+
+    const body = await request.json();
+    if (typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) {
+      return jsonResponse({ error: "A valid meeting request ID is required." }, 400, headers);
+    }
+    if (!["confirm", "decline", "resend", "complete"].includes(body.action)) {
+      return jsonResponse({ error: "Choose confirm, decline, resend, or complete." }, 400, headers);
+    }
+
+    const booking = await getBooking(env, body.id);
+    if (!booking) return jsonResponse({ error: "Meeting request not found." }, 404, headers);
+
+    if (body.action === "resend") {
+      if (booking.status !== "confirmed") {
+        return jsonResponse({ error: "Only confirmed meetings can receive a confirmation email." }, 409, headers);
+      }
+      const settings = await getMeetingSettings(env);
+      if (!settings) return jsonResponse({ error: "Meeting schedule is not configured." }, 503, headers);
+      let clientNotified = false;
+      try {
+        await sendClientMeetingEmail(env, booking, settings, true);
+        clientNotified = true;
+      } catch (error) {
+        console.error("Client confirmation resend failed:", error);
+      }
+      await supabaseRequest(env, `meeting_bookings?id=eq.${encodeURIComponent(booking.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          client_confirmation_status: clientNotified ? "sent" : "failed",
+          client_confirmation_error: clientNotified ? null : "Check Resend configuration and Supabase function logs.",
+          updated_at: new Date().toISOString()
+        })
+      });
+      return jsonResponse({
+        booking: { ...booking, client_confirmation_status: clientNotified ? "sent" : "failed" },
+        client_notified: clientNotified
+      }, 200, headers);
+    }
+
+    if (body.action === "complete") {
+      if (booking.status !== "confirmed") {
+        return jsonResponse({ error: "Only confirmed meetings can be marked complete." }, 409, headers);
+      }
+      const completed = await updateBooking(env, booking.id, { status: "completed" }, "confirmed");
+      if (!completed) return jsonResponse({ error: "This meeting was already updated." }, 409, headers);
+      return jsonResponse({ booking: completed }, 200, headers);
+    }
+
+    if (booking.status !== "pending") {
+      return jsonResponse({ error: "This meeting request has already been reviewed." }, 409, headers);
+    }
+    const settings = await getMeetingSettings(env);
+    if (!settings) return jsonResponse({ error: "Meeting schedule is not configured." }, 503, headers);
+
+    if (body.action === "decline") {
+      const declined = await updateBooking(env, booking.id, { status: "declined" }, "pending");
+      if (!declined) return jsonResponse({ error: "Could not decline this meeting request." }, 503, headers);
+      const clientNotified = await sendDeclineNotice(env, declined, settings);
+      return jsonResponse({ booking: declined, client_notified: clientNotified }, 200, headers);
+    }
+
+    claimedBooking = await updateBooking(env, booking.id, { status: "confirming" }, "pending");
+    if (!claimedBooking) {
+      return jsonResponse({ error: "This meeting request is already being reviewed." }, 409, headers);
+    }
+    return await approveMeeting(env, claimedBooking, settings, headers);
+  } catch (error) {
+    console.error("Meeting approval failed:", error);
+    if (claimedBooking?.id) {
+      try {
+        await updateBooking(env, claimedBooking.id, { status: "pending" }, "confirming");
+      } catch (restoreError) {
+        console.error("Could not restore pending meeting request:", restoreError);
+      }
+    }
+    return jsonResponse({ error: error.message || "Could not update the meeting request." }, 503, headers);
+  }
+});

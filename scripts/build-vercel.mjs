@@ -65,7 +65,7 @@ copyFile("supabase-config.js");
 copyImages("assets");
 
 if (target === "portfolio") {
-  for (const file of ["index.html", "services.html", "styles.css", "script.js"]) {
+  for (const file of ["index.html", "services.html", "styles.css", "script.js", "booking-chat.js"]) {
     copyFile(file);
   }
 
