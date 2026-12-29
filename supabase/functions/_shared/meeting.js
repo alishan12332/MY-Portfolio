@@ -170,7 +170,8 @@ export async function createCalendarEvent(env, booking, settings) {
         description: [
           `Service: ${booking.service}`,
           `Project details: ${booking.project_summary}`,
-          `Client email: ${booking.email}`
+          `Client email: ${booking.email}`,
+          `For meeting details, WhatsApp Haseeb at 03062393383: https://wa.me/923062393383`
         ].join("\n"),
         start: {
           dateTime: booking.start_at,
@@ -433,6 +434,7 @@ export async function sendClientMeetingEmail(env, booking, settings, confirmed) 
       `When: ${date} (${settings.timezone})`,
       `Service: ${booking.service}`,
       booking.meeting_url ? `Join the Google Meet: ${booking.meeting_url}` : "",
+      `For meeting details, WhatsApp Haseeb at 03062393383: https://wa.me/923062393383`,
       `A calendar invitation has also been sent.`
     ].filter(Boolean).join("\n")
     : [
