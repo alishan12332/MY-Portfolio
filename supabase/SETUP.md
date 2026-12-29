@@ -40,10 +40,22 @@ The anon key is designed to be used by the browser. Row-level security keeps unp
 
 The portfolio loads published database entries after configuration. If the database is not configured, the current HTML projects remain as a local preview. Database connection errors are shown on the portfolio instead of silently presenting the database as connected.
 
-## 4. Deploy on Vercel
+## 4. Deploy the portfolio and admin separately on Vercel
 
-Import the portfolio repository in Vercel and deploy it as a static site from the repository root (no build command is needed). After deployment:
+Create two Vercel projects from this same GitHub repository. Set the root directory to `.` for both projects.
 
-1. Add the production URL to **Authentication → URL Configuration → Site URL** and **Redirect URLs** in Supabase.
-2. Open `/admin.html` on the deployed site and verify admin sign-in.
-3. Open the portfolio and verify published projects and uploaded images.
+### Portfolio project
+
+- Build command: `npm run build:portfolio`
+- Output directory: `dist/portfolio`
+- Environment variable `ADMIN_SITE_URL`: the admin project's production URL
+
+### Admin project
+
+- Build command: `npm run build:admin`
+- Output directory: `dist/admin`
+- Environment variable `PORTFOLIO_SITE_URL`: the portfolio project's production URL
+
+The build scripts default to `https://haseebtech-portfolio.vercel.app` and `https://haseebtech-admin.vercel.app`. Set the environment variables to the actual Vercel URLs if you choose different project names or custom domains, then redeploy both projects.
+
+Add both production URLs to **Authentication → URL Configuration → Redirect URLs** in Supabase, and set the portfolio URL as the **Site URL**. After deployment, verify portfolio projects, admin sign-in, project management, and contact requests.
