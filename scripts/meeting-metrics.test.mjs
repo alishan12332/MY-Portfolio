@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { countScheduledMeetings, getMeetingStatusLabel } from "../meeting-metrics.js";
+import {
+  countPendingReviews,
+  countScheduledMeetings,
+  getMeetingStatusLabel
+} from "../meeting-metrics.js";
 
 test("counts replied contact requests and scheduled meetings only after email is sent", () => {
   const contactRequests = [
@@ -14,11 +18,14 @@ test("counts replied contact requests and scheduled meetings only after email is
     { status: "confirmed", client_confirmation_status: "failed" },
     { status: "confirmed", client_confirmation_status: "pending" },
     { status: "declined", client_confirmation_status: "sent" },
-    { status: "completed", client_confirmation_status: "sent" }
+    { status: "completed", client_confirmation_status: "sent" },
+    { status: "pending" }
   ];
 
   assert.equal(countScheduledMeetings(contactRequests, bookings), 2);
   assert.equal(countScheduledMeetings([], []), 0);
+  assert.equal(countPendingReviews(contactRequests, bookings), 2);
+  assert.equal(countPendingReviews([], []), 0);
   assert.equal(getMeetingStatusLabel(bookings[0]), "Scheduled");
   assert.equal(getMeetingStatusLabel(bookings[1]), "Confirmation email failed");
   assert.equal(getMeetingStatusLabel(bookings[2]), "Confirmation email pending");

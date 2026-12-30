@@ -8,6 +8,12 @@ export function countScheduledMeetings(contactRequests, bookings) {
   return repliedRequests + confirmedBookings;
 }
 
+export function countPendingReviews(contactRequests, bookings) {
+  const pendingRequests = contactRequests.filter((request) => request.status === "pending").length;
+  const pendingBookings = bookings.filter((booking) => booking.status === "pending").length;
+  return pendingRequests + pendingBookings;
+}
+
 export function getMeetingStatusLabel(booking) {
   if (isScheduledMeeting(booking)) return "Scheduled";
   if (booking.status === "confirmed") {

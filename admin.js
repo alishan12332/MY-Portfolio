@@ -1,4 +1,8 @@
-import { countScheduledMeetings, getMeetingStatusLabel } from "./meeting-metrics.js";
+import {
+  countPendingReviews,
+  countScheduledMeetings,
+  getMeetingStatusLabel
+} from "./meeting-metrics.js";
 
 const adminConfig = window.PORTFOLIO_SUPABASE_CONFIG;
 const adminMessage = document.querySelector("#admin-message");
@@ -15,7 +19,7 @@ const emailSentToast = document.querySelector("#email-sent-toast");
 const emailSentToastMessage = document.querySelector("#email-sent-toast-message");
 const emailSentToastClose = document.querySelector("#email-sent-toast-close");
 const clientContactCount = document.querySelector("#clients-contact-count");
-const clientPendingMeetingsCount = document.querySelector("#clients-pending-meetings-count");
+const clientPendingReviewsCount = document.querySelector("#clients-pending-reviews-count");
 const clientScheduledMeetingsCount = document.querySelector("#clients-scheduled-meetings-count");
 const meetingSettingsToggle = document.querySelector("#meeting-auto-scheduling");
 const meetingSettingsStatus = document.querySelector("#meeting-settings-status");
@@ -315,6 +319,12 @@ function updateScheduledMeetingsCount() {
   );
 }
 
+function updatePendingReviewsCount() {
+  clientPendingReviewsCount.textContent = String(
+    countPendingReviews(contactRequests, meetingBookings)
+  );
+}
+
 async function loadContactRequests() {
   refreshRequestsButton.disabled = true;
   setRequestMessage("Loading contact requests…");
@@ -329,6 +339,7 @@ async function loadContactRequests() {
     renderContactRequests(contactRequests);
     clientContactCount.textContent = String(contactRequests.length);
     updateScheduledMeetingsCount();
+    updatePendingReviewsCount();
     setRequestMessage(`Showing the latest ${data.length} request${data.length === 1 ? "" : "s"}.`);
   } catch (error) {
     requestList.replaceChildren();
@@ -479,10 +490,8 @@ async function loadMeetingBookings() {
     if (error) throw error;
     meetingBookings = data;
     renderMeetingBookings(meetingBookings);
-    clientPendingMeetingsCount.textContent = String(
-      meetingBookings.filter((booking) => booking.status === "pending").length
-    );
     updateScheduledMeetingsCount();
+    updatePendingReviewsCount();
     setMeetingBookingsMessage(`Showing ${meetingBookings.length} client meeting${meetingBookings.length === 1 ? "" : "s"}.`);
   } catch (error) {
     meetingBookingList.replaceChildren();
