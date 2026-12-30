@@ -43,7 +43,7 @@ export async function sendEmail(env, to, subject, text, replyTo, html, transport
   let sendError;
   try {
     info = await transporter.sendMail({
-      from: user,
+      from: { name: "HaseebTech", address: user },
       to,
       subject,
       text,

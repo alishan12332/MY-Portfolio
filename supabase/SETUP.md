@@ -37,7 +37,7 @@ The anon key is designed to be used by the browser. Row-level security keeps unp
 - Add a project, choose **Personal project** or **Company project**, and mark it published to show it on the portfolio.
 - Select an image to upload it to Supabase Storage, or enter an existing image URL.
 - Edit or delete projects from the saved-project list. Deleting a project also attempts to remove its uploaded image.
-- Contact requests are saved as `pending` and do not send the WhatsApp number on submission. Only an authenticated admin can confirm a request and trigger its email. Delivery state is stored so failed sends can be retried without re-sending requests already marked sent.
+- Contact requests are saved as `pending` and do not send the WhatsApp number on submission. Only an authenticated admin can confirm a request and trigger its email. Delivery state is stored so failed sends can be retried without re-sending requests already marked sent. Ask requesters to check their Spam folder if they cannot find an approved confirmation email.
 
 The portfolio loads published database entries after configuration. If the database is not configured, the current HTML projects remain as a local preview. Database connection errors are shown on the portfolio instead of silently presenting the database as connected.
 
@@ -73,7 +73,7 @@ In **Supabase Dashboard → Edge Functions → Secrets**, add these values. The 
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Service account email from Google Cloud |
 | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the service account JSON |
 | `GOOGLE_CALENDAR_ID` | Calendar ID to check and add events to |
-| `GMAIL_USER` | Gmail address used to authenticate and send email |
+| `GMAIL_USER` | Gmail address used to authenticate and send email, displayed to recipients as HaseebTech |
 | `GMAIL_APP_PASSWORD` | Google App Password for that Gmail account |
 | `WHATSAPP_NUMBER` | International WhatsApp number using digits only, including country code; keep it in Edge Function secrets |
 | `ADMIN_NOTIFICATION_EMAIL` | `haseebahmadkharal7@gmail.com` |

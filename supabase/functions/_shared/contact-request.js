@@ -13,21 +13,25 @@ function escapeHtml(value) {
 export function buildContactAcceptanceEmail(request, env) {
   const whatsapp = getWhatsAppContact(env);
   return {
-    subject: "Your HaseebTech request has been accepted",
+    subject: "Your contact request has been approved",
     text: [
       `Hi ${request.name},`,
       "",
-      `Thanks for contacting HaseebTech about ${request.service}. I've accepted your request.`,
-      `For meeting details and next steps, contact me on WhatsApp at ${whatsapp.display}:`,
-      whatsapp.url,
+      "Your contact request has been approved.",
+      "You're receiving this email because you submitted a contact request on HaseebTech.",
+      "",
+      `WhatsApp number: ${whatsapp.display}`,
+      `WhatsApp: ${whatsapp.url}`,
       "",
       "Regards,",
       "HaseebTech"
     ].join("\n"),
     html: [
       `<p>Hi ${escapeHtml(request.name)},</p>`,
-      `<p>Thanks for contacting HaseebTech about ${escapeHtml(request.service)}. I've accepted your request.</p>`,
-      `<p>For meeting details and next steps, contact me on WhatsApp at <a href="${whatsapp.url}">${whatsapp.display}</a>.</p>`,
+      "<p>Your contact request has been approved.</p>",
+      "<p>You're receiving this email because you submitted a contact request on HaseebTech.</p>",
+      `<p>WhatsApp number: ${escapeHtml(whatsapp.display)}</p>`,
+      `<p><a href="${escapeHtml(whatsapp.url)}">Open WhatsApp chat</a></p>`,
       "<p>Regards,<br>HaseebTech</p>"
     ].join("\n")
   };

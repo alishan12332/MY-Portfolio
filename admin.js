@@ -9,6 +9,12 @@ const requestList = document.querySelector("#admin-request-list");
 const requestMessage = document.querySelector("#admin-request-message");
 const refreshRequestsButton = document.querySelector("#refresh-requests-button");
 const requestDetailsDialog = document.querySelector("#request-details-dialog");
+const emailSentToast = document.querySelector("#email-sent-toast");
+const emailSentToastMessage = document.querySelector("#email-sent-toast-message");
+const emailSentToastClose = document.querySelector("#email-sent-toast-close");
+const clientContactCount = document.querySelector("#clients-contact-count");
+const clientPendingMeetingsCount = document.querySelector("#clients-pending-meetings-count");
+const clientConfirmedMeetingsCount = document.querySelector("#clients-confirmed-meetings-count");
 const meetingSettingsToggle = document.querySelector("#meeting-auto-scheduling");
 const meetingSettingsStatus = document.querySelector("#meeting-settings-status");
 const meetingScheduleSummary = document.querySelector("#meeting-schedule-summary");
@@ -19,6 +25,30 @@ const refreshMeetingsButton = document.querySelector("#refresh-meetings-button")
 let adminSupabase;
 let savedProjects = [];
 let contactRequests = [];
+let emailSentToastTimer;
+
+function showEmailSentToast(message) {
+  window.clearTimeout(emailSentToastTimer);
+  emailSentToastMessage.textContent = message;
+  emailSentToast.hidden = false;
+  requestAnimationFrame(() => emailSentToast.classList.add("is-visible"));
+  emailSentToastTimer = window.setTimeout(() => {
+    emailSentToast.classList.remove("is-visible");
+    window.setTimeout(() => {
+      emailSentToast.hidden = true;
+    }, 180);
+  }, 6500);
+}
+
+function dismissEmailSentToast() {
+  window.clearTimeout(emailSentToastTimer);
+  emailSentToast.classList.remove("is-visible");
+  window.setTimeout(() => {
+    emailSentToast.hidden = true;
+  }, 180);
+}
+
+emailSentToastClose.addEventListener("click", dismissEmailSentToast);
 
 function setAdminMessage(message, kind) {
   adminMessage.textContent = message;
@@ -236,7 +266,7 @@ async function reviewContactRequest(request, button) {
     if (!data?.email_sent) throw new Error("The confirmation email was not sent.");
 
     await loadContactRequests();
-    setRequestMessage("Request accepted and WhatsApp details emailed to the client.", "success");
+    showEmailSentToast(`Confirmation email sent to ${request.email}.`);
   } catch (error) {
     const message = await getFunctionErrorMessage(error);
     await loadContactRequests();
@@ -288,6 +318,7 @@ async function loadContactRequests() {
     if (error) throw error;
     contactRequests = data;
     renderContactRequests(contactRequests);
+    clientContactCount.textContent = String(contactRequests.length);
     setRequestMessage(`Showing the latest ${data.length} request${data.length === 1 ? "" : "s"}.`);
   } catch (error) {
     requestList.replaceChildren();
@@ -442,6 +473,12 @@ async function loadMeetingBookings() {
       .limit(100);
     if (error) throw error;
     renderMeetingBookings(data);
+    clientPendingMeetingsCount.textContent = String(
+      data.filter((booking) => booking.status === "pending").length
+    );
+    clientConfirmedMeetingsCount.textContent = String(
+      data.filter((booking) => booking.status === "confirmed").length
+    );
     setMeetingBookingsMessage(`Showing ${data.length} client meeting${data.length === 1 ? "" : "s"}.`);
   } catch (error) {
     meetingBookingList.replaceChildren();

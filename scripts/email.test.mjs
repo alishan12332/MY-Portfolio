@@ -38,7 +38,10 @@ test("sends email through Gmail SMTP with TLS on port 465", async () => {
     secure: true,
     auth: { user: "sender@example.com", pass: "abcdefghijklmnop" }
   });
-  assert.equal(message.from, "sender@example.com");
+  assert.deepEqual(message.from, {
+    name: "HaseebTech",
+    address: "sender@example.com"
+  });
   assert.equal(message.to, "client@example.com");
   assert.equal(message.replyTo, "admin@example.com");
   assert.equal(message.text, "Plain text body");
