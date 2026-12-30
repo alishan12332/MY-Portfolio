@@ -53,6 +53,7 @@ alter table public.contact_requests enable row level security;
 revoke all on public.contact_requests from public, anon, authenticated;
 grant insert (name, email, service, message) on public.contact_requests to anon, authenticated;
 grant select on public.contact_requests to authenticated;
+grant select, update on public.contact_requests to service_role;
 
 drop policy if exists "Anyone can submit contact requests" on public.contact_requests;
 create policy "Anyone can submit contact requests"

@@ -6,7 +6,7 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 
 1. Create a Supabase project.
 2. Open **SQL Editor**, paste in `supabase/schema.sql`, and run it. This creates the projects table, public read/admin-only write policies, image bucket, and current portfolio projects.
-3. Run `supabase/contact-requests.sql` in the SQL Editor to create the private contact-request table and its row-level security policies. Re-run it after updating the project to add the contact-email delivery status fields.
+3. Run `supabase/contact-requests.sql` in the SQL Editor to create the private contact-request table and its row-level security policies. Re-run it after updating the project to add the contact-email delivery status fields and grant the Edge Function service role access to update delivery state.
 4. Run `supabase/meeting-bookings.sql` to create the meeting schedule and private client-booking tables.
 5. In **Authentication → Settings**, turn off public sign-ups.
 6. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
