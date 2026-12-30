@@ -43,7 +43,7 @@ The portfolio loads published database entries after configuration. If the datab
 
 ## 4. Configure automatic meetings
 
-The portfolio has a guided booking chat. When enabled, it proposes the next free 30-minute slot, Monday-Friday, 09:00-17:00 Asia/Karachi, up to 30 days ahead. The request stays pending and holds that time while the admin reviews it. The admin receives an email and can confirm or decline it from the dashboard. On confirmation, the system checks availability again, creates a Google Calendar event with a Google Meet link, sends the calendar invitation with Haseeb's WhatsApp contact for meeting details, and emails the client the confirmed time and link. The dashboard also records delivery status and allows the admin to resend a failed client email.
+The portfolio has a guided booking chat. When enabled, it proposes the next free 30-minute slot, Monday-Friday, 09:00-17:00 Asia/Karachi, up to 30 days ahead. The request stays pending and holds that time while the admin reviews it. The admin receives an email and can confirm or decline it from the dashboard. On confirmation, the system checks availability again, creates a Google Calendar event with a Google Meet link, sends the calendar invitation with Haseeb's WhatsApp contact for meeting details, and emails the client the confirmed time and link. The dashboard also records delivery status and allows the admin to resend a failed client email. Once a meeting is marked complete, the admin can delete its booking record from the dashboard; the Google Calendar event is retained.
 
 ### Google Calendar
 

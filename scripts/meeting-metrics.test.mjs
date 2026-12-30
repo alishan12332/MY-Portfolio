@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  canDeleteCompletedMeeting,
   countPendingReviews,
   countScheduledMeetings,
   getMeetingStatusLabel
@@ -29,4 +30,6 @@ test("counts replied contact requests and scheduled meetings only after email is
   assert.equal(getMeetingStatusLabel(bookings[0]), "Scheduled");
   assert.equal(getMeetingStatusLabel(bookings[1]), "Confirmation email failed");
   assert.equal(getMeetingStatusLabel(bookings[2]), "Confirmation email pending");
+  assert.equal(canDeleteCompletedMeeting(bookings[4]), true);
+  assert.equal(canDeleteCompletedMeeting(bookings[0]), false);
 });

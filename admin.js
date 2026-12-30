@@ -1,4 +1,5 @@
 import {
+  canDeleteCompletedMeeting,
   countPendingReviews,
   countScheduledMeetings,
   getMeetingStatusLabel
@@ -398,7 +399,21 @@ function renderMeetingBookings(bookings) {
     const summary = document.createElement("p");
     summary.className = "admin-meeting-summary";
     summary.textContent = booking.project_summary;
-    item.append(heading, time, service, email, summary);
+    item.append(heading, time);
+
+    if (canDeleteCompletedMeeting(booking)) {
+      const actions = document.createElement("div");
+      actions.className = "admin-meeting-actions";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "admin-delete-button";
+      remove.textContent = "Delete completed meeting";
+      remove.addEventListener("click", () => reviewMeeting(booking, "delete"));
+      actions.append(remove);
+      item.append(actions);
+    }
+
+    item.append(service, email, summary);
 
     if (booking.meeting_url) {
       const meetingLink = document.createElement("a");
@@ -553,8 +568,18 @@ async function saveMeetingSettings() {
 }
 
 async function reviewMeeting(booking, action) {
+  if (action === "delete" && !window.confirm(
+    "Delete this completed meeting from the admin list? Its Google Calendar event will remain."
+  )) {
+    return;
+  }
+
   setMeetingBookingsMessage(
-    action === "confirm" ? "Confirming meeting and emailing the client..." : "Updating meeting request..."
+    action === "confirm"
+      ? "Confirming meeting and emailing the client..."
+      : action === "delete"
+        ? "Deleting completed meeting..."
+        : "Updating meeting request..."
   );
   let finalMessage;
   let finalKind = "";
@@ -574,7 +599,9 @@ async function reviewMeeting(booking, action) {
       }
       throw new Error(message);
     }
-    finalMessage = data?.client_notified === false
+    finalMessage = action === "delete"
+      ? "Completed meeting deleted from the admin list. Its Google Calendar event was left unchanged."
+      : data?.client_notified === false
         ? "Meeting status updated, but the client email failed. Check the notification status and retry."
         : action === "confirm"
           ? "Meeting confirmed and client email sent."

@@ -180,8 +180,8 @@ Deno.serve(async (request) => {
     if (typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) {
       return jsonResponse({ error: "A valid meeting request ID is required." }, 400, headers);
     }
-    if (!["confirm", "decline", "resend", "complete"].includes(body.action)) {
-      return jsonResponse({ error: "Choose confirm, decline, resend, or complete." }, 400, headers);
+    if (!["confirm", "decline", "resend", "complete", "delete"].includes(body.action)) {
+      return jsonResponse({ error: "Choose confirm, decline, resend, complete, or delete." }, 400, headers);
     }
 
     const booking = await getBooking(env, body.id);
@@ -221,6 +221,24 @@ Deno.serve(async (request) => {
       const completed = await updateBooking(env, booking.id, { status: "completed" }, "confirmed");
       if (!completed) return jsonResponse({ error: "This meeting was already updated." }, 409, headers);
       return jsonResponse({ booking: completed }, 200, headers);
+    }
+
+    if (body.action === "delete") {
+      if (booking.status !== "completed") {
+        return jsonResponse({ error: "Only completed meetings can be deleted." }, 409, headers);
+      }
+      const deleted = await supabaseRequest(
+        env,
+        `meeting_bookings?id=eq.${encodeURIComponent(booking.id)}&status=eq.completed&select=id`,
+        {
+          method: "DELETE",
+          headers: { Prefer: "return=representation" }
+        }
+      );
+      if (!deleted?.length) {
+        return jsonResponse({ error: "This completed meeting was already removed or updated." }, 409, headers);
+      }
+      return jsonResponse({ deleted: true }, 200, headers);
     }
 
     if (booking.status !== "pending") {
