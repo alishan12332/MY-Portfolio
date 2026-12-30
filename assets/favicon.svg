@@ -1,5 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#09111f"/>
-  <path d="m32 7 5.6 18.4L56 31l-18.4 5.6L32 55l-5.6-18.4L8 31l18.4-5.6L32 7Z" fill="#ed7d83"/>
-  <path d="m49 8 1.5 5L55 14.5 50.5 16 49 21l-1.5-5-4.5-1.5 4.5-1.5L49 8Z" fill="#2f78ff"/>
+  <defs>
+    <linearGradient id="tile" x1="7" y1="5" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#192749"/>
+      <stop offset="1" stop-color="#09111f"/>
+    </linearGradient>
+    <linearGradient id="sparkle" x1="15" y1="12" x2="52" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffd166"/>
+      <stop offset=".48" stop-color="#ff7d9c"/>
+      <stop offset="1" stop-color="#9d8bff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#tile)" stroke="#d8e4ff" stroke-opacity=".2" stroke-width="2"/>
+  <path d="M31 9c2.6 13.2 6.8 17.4 20 23-13.2 5.6-17.4 9.8-20 23-2.6-13.2-6.8-17.4-20-23 13.2-5.6 17.4-9.8 20-23Z" fill="url(#sparkle)"/>
+  <path d="M49 8c1 4.5 2.5 6 7 8-4.5 2-6 3.5-7 8-1-4.5-2.5-6-7-8 4.5-2 6-3.5 7-8Z" fill="#d9f4ff"/>
 </svg>
