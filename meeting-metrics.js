@@ -2,8 +2,10 @@ function isScheduledMeeting(booking) {
   return booking.status === "confirmed" && booking.client_confirmation_status === "sent";
 }
 
-export function countScheduledMeetings(bookings) {
-  return bookings.filter(isScheduledMeeting).length;
+export function countScheduledMeetings(contactRequests, bookings) {
+  const repliedRequests = contactRequests.filter((request) => request.status === "sent").length;
+  const confirmedBookings = bookings.filter(isScheduledMeeting).length;
+  return repliedRequests + confirmedBookings;
 }
 
 export function getMeetingStatusLabel(booking) {

@@ -27,6 +27,7 @@ const refreshMeetingsButton = document.querySelector("#refresh-meetings-button")
 let adminSupabase;
 let savedProjects = [];
 let contactRequests = [];
+let meetingBookings = [];
 let emailSentToastTimer;
 
 function showEmailSentToast(message) {
@@ -246,7 +247,7 @@ function renderContactRequests(requests) {
       status.textContent = {
         pending: "Pending admin confirmation.",
         sending: request.email_error || "Email sending is in progress.",
-        sent: `WhatsApp details emailed${request.email_sent_at ? ` on ${new Date(request.email_sent_at).toLocaleString()}` : ""}.`,
+        sent: `Scheduled — confirmation email sent${request.email_sent_at ? ` on ${new Date(request.email_sent_at).toLocaleString()}` : ""}.`,
         failed: `Email failed: ${request.email_error || "You can retry the email."}`
       }[request.status] || request.status;
       item.append(status);
@@ -308,6 +309,12 @@ function openRequestDetails(request) {
   requestDetailsDialog.showModal();
 }
 
+function updateScheduledMeetingsCount() {
+  clientScheduledMeetingsCount.textContent = String(
+    countScheduledMeetings(contactRequests, meetingBookings)
+  );
+}
+
 async function loadContactRequests() {
   refreshRequestsButton.disabled = true;
   setRequestMessage("Loading contact requests…");
@@ -321,6 +328,7 @@ async function loadContactRequests() {
     contactRequests = data;
     renderContactRequests(contactRequests);
     clientContactCount.textContent = String(contactRequests.length);
+    updateScheduledMeetingsCount();
     setRequestMessage(`Showing the latest ${data.length} request${data.length === 1 ? "" : "s"}.`);
   } catch (error) {
     requestList.replaceChildren();
@@ -469,14 +477,13 @@ async function loadMeetingBookings() {
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw error;
-    renderMeetingBookings(data);
+    meetingBookings = data;
+    renderMeetingBookings(meetingBookings);
     clientPendingMeetingsCount.textContent = String(
-      data.filter((booking) => booking.status === "pending").length
+      meetingBookings.filter((booking) => booking.status === "pending").length
     );
-    clientScheduledMeetingsCount.textContent = String(
-      countScheduledMeetings(data)
-    );
-    setMeetingBookingsMessage(`Showing ${data.length} client meeting${data.length === 1 ? "" : "s"}.`);
+    updateScheduledMeetingsCount();
+    setMeetingBookingsMessage(`Showing ${meetingBookings.length} client meeting${meetingBookings.length === 1 ? "" : "s"}.`);
   } catch (error) {
     meetingBookingList.replaceChildren();
     setMeetingBookingsMessage(
