@@ -81,7 +81,7 @@ if (target === "portfolio") {
   );
   writeFileSync(indexPath, updatedIndex);
 } else {
-  for (const file of ["admin.css", "admin.js", "styles.css", "supabase/SETUP.md"]) {
+  for (const file of ["admin.css", "admin.js", "meeting-metrics.js", "styles.css", "supabase/SETUP.md"]) {
     copyFile(file);
   }
   copyFile("admin.html", "index.html");

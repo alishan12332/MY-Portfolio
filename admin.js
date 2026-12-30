@@ -1,3 +1,5 @@
+import { countConfirmedMeetings } from "./meeting-metrics.js";
+
 const adminConfig = window.PORTFOLIO_SUPABASE_CONFIG;
 const adminMessage = document.querySelector("#admin-message");
 const setupPanel = document.querySelector("#backend-setup");
@@ -477,7 +479,7 @@ async function loadMeetingBookings() {
       data.filter((booking) => booking.status === "pending").length
     );
     clientConfirmedMeetingsCount.textContent = String(
-      data.filter((booking) => booking.status === "confirmed").length
+      countConfirmedMeetings(data)
     );
     setMeetingBookingsMessage(`Showing ${data.length} client meeting${data.length === 1 ? "" : "s"}.`);
   } catch (error) {
