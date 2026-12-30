@@ -6,6 +6,10 @@ export function canDeleteCompletedMeeting(booking) {
   return booking.status === "completed";
 }
 
+export function canDeleteRepliedContactRequest(request) {
+  return request.status === "sent";
+}
+
 export function countScheduledMeetings(contactRequests, bookings) {
   const repliedRequests = contactRequests.filter((request) => request.status === "sent").length;
   const confirmedBookings = bookings.filter(isScheduledMeeting).length;

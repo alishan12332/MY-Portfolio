@@ -1,9 +1,10 @@
 import {
+  canDeleteRepliedContactRequest,
   canDeleteCompletedMeeting,
   countPendingReviews,
   countScheduledMeetings,
   getMeetingStatusLabel
-} from "./meeting-metrics.js";
+} from "./meeting-metrics.js?v=20261230-2";
 
 const adminConfig = window.PORTFOLIO_SUPABASE_CONFIG;
 const adminMessage = document.querySelector("#admin-message");
@@ -245,6 +246,15 @@ function renderContactRequests(requests) {
       actions.append(accept);
     }
 
+    if (canDeleteRepliedContactRequest(request)) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "admin-request-delete";
+      remove.textContent = "Delete request";
+      remove.addEventListener("click", () => deleteContactRequest(request, remove));
+      actions.append(remove);
+    }
+
     item.append(heading, meta, email, preview, actions);
     if (request.status) {
       const status = document.createElement("p");
@@ -287,17 +297,42 @@ async function reviewContactRequest(request, button) {
   }
 }
 
-async function getFunctionErrorMessage(error) {
+async function deleteContactRequest(request, button) {
+  if (!window.confirm(`Delete the replied request from ${request.name}? This cannot be undone.`)) return;
+
+  button.disabled = true;
+  button.textContent = "Deleting...";
+  setRequestMessage("Deleting replied contact request...");
+
+  try {
+    const { data, error } = await adminSupabase.functions.invoke("contact-confirm", {
+      body: { id: request.id, action: "delete" }
+    });
+    if (error) throw error;
+    if (!data?.deleted) throw new Error("The request was not deleted.");
+
+    await loadContactRequests();
+    if (requestMessage.dataset.kind !== "error") {
+      setRequestMessage("Replied contact request deleted.", "success");
+    }
+  } catch (error) {
+    const message = await getFunctionErrorMessage(error, "The server could not delete the request.");
+    await loadContactRequests();
+    setRequestMessage(`Could not delete the replied request: ${message}`, "error");
+  }
+}
+
+async function getFunctionErrorMessage(error, fallback = "The server could not send the email.") {
   const response = error?.context;
   if (response && typeof response.clone === "function") {
     try {
       const body = await response.clone().json();
       if (typeof body?.error === "string") return body.error;
     } catch {
-      return error?.message || "The server could not send the email.";
+      return error?.message || fallback;
     }
   }
-  return error?.message || "The server could not send the email.";
+  return error?.message || fallback;
 }
 
 function openRequestDetails(request) {

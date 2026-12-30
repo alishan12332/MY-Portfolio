@@ -25,6 +25,17 @@ async function updateContactRequest(env, id, statusFilter, update) {
   );
 }
 
+async function deleteContactRequest(env, id) {
+  return await supabaseRequest(
+    env,
+    `contact_requests?id=eq.${encodeURIComponent(id)}&status=eq.sent&select=id`,
+    {
+      method: "DELETE",
+      headers: { Prefer: "return=representation" }
+    }
+  );
+}
+
 Deno.serve(async (request) => {
   const env = Deno.env.toObject();
   const headers = corsHeaders(request, env);
@@ -37,7 +48,7 @@ Deno.serve(async (request) => {
   try {
     const authorization = request.headers.get("authorization") || "";
     if (!await isPortfolioAdmin(env, authorization)) {
-      return jsonResponse({ error: "Only an authorized portfolio admin can accept contact requests." }, 403, headers);
+      return jsonResponse({ error: "Only an authorized portfolio admin can manage contact requests." }, 403, headers);
     }
 
     let body;
@@ -52,8 +63,23 @@ Deno.serve(async (request) => {
     if (typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) {
       return jsonResponse({ error: "A valid contact request ID is required." }, 400, headers);
     }
+    const action = body.action || "confirm";
+    if (!["confirm", "delete"].includes(action)) {
+      return jsonResponse({ error: "Choose confirm or delete." }, 400, headers);
+    }
     const contactRequest = await getContactRequest(env, body.id);
     if (!contactRequest) return jsonResponse({ error: "Contact request not found." }, 404, headers);
+
+    if (action === "delete") {
+      if (contactRequest.status !== "sent") {
+        return jsonResponse({ error: "Only replied contact requests can be deleted." }, 409, headers);
+      }
+      const deleted = await deleteContactRequest(env, contactRequest.id);
+      if (!deleted?.length) {
+        return jsonResponse({ error: "This replied contact request was already removed or updated." }, 409, headers);
+      }
+      return jsonResponse({ deleted: true }, 200, headers);
+    }
 
     const email = buildContactAcceptanceEmail(contactRequest, env);
     const claimed = await updateContactRequest(env, contactRequest.id, "in.(pending,failed)", {

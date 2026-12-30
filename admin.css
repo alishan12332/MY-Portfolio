@@ -999,6 +999,7 @@
 .admin-meeting-link,
 .admin-request-open,
 .admin-request-accept,
+.admin-request-delete,
 .admin-dialog-close {
   width: fit-content;
   border: 1px solid #dbeafe;
@@ -1035,6 +1036,16 @@
   background: #feeceb;
 }
 
+.admin-request-delete {
+  border-color: #f1d2d0;
+  color: #b42318;
+  background: #fff5f4;
+}
+
+.admin-request-delete:hover {
+  background: #feeceb;
+}
+
 .admin-meeting-link:hover,
 .admin-request-open:hover,
 .admin-request-accept:hover,
@@ -1043,6 +1054,11 @@
 }
 
 .admin-request-accept:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.admin-request-delete:disabled {
   cursor: wait;
   opacity: 0.65;
 }
