@@ -1,4 +1,4 @@
-import { countConfirmedMeetings } from "./meeting-metrics.js";
+import { countScheduledMeetings, getMeetingStatusLabel } from "./meeting-metrics.js";
 
 const adminConfig = window.PORTFOLIO_SUPABASE_CONFIG;
 const adminMessage = document.querySelector("#admin-message");
@@ -16,7 +16,7 @@ const emailSentToastMessage = document.querySelector("#email-sent-toast-message"
 const emailSentToastClose = document.querySelector("#email-sent-toast-close");
 const clientContactCount = document.querySelector("#clients-contact-count");
 const clientPendingMeetingsCount = document.querySelector("#clients-pending-meetings-count");
-const clientConfirmedMeetingsCount = document.querySelector("#clients-confirmed-meetings-count");
+const clientScheduledMeetingsCount = document.querySelector("#clients-scheduled-meetings-count");
 const meetingSettingsToggle = document.querySelector("#meeting-auto-scheduling");
 const meetingSettingsStatus = document.querySelector("#meeting-settings-status");
 const meetingScheduleSummary = document.querySelector("#meeting-schedule-summary");
@@ -361,14 +361,9 @@ function renderMeetingBookings(bookings) {
     const title = document.createElement("h3");
     title.textContent = booking.name;
     const status = document.createElement("span");
-    status.className = `admin-meeting-status is-${booking.status}`;
-    status.textContent = {
-      pending: "Needs admin approval",
-      confirming: "Confirmation in progress",
-      confirmed: "Confirmed",
-      declined: "Declined",
-      completed: "Completed"
-    }[booking.status] || booking.status;
+    const isScheduled = booking.status === "confirmed" && booking.client_confirmation_status === "sent";
+    status.className = `admin-meeting-status${isScheduled || booking.status === "completed" ? " is-completed" : ""}`;
+    status.textContent = getMeetingStatusLabel(booking);
     heading.append(title, status);
 
     const time = document.createElement("p");
@@ -478,8 +473,8 @@ async function loadMeetingBookings() {
     clientPendingMeetingsCount.textContent = String(
       data.filter((booking) => booking.status === "pending").length
     );
-    clientConfirmedMeetingsCount.textContent = String(
-      countConfirmedMeetings(data)
+    clientScheduledMeetingsCount.textContent = String(
+      countScheduledMeetings(data)
     );
     setMeetingBookingsMessage(`Showing ${data.length} client meeting${data.length === 1 ? "" : "s"}.`);
   } catch (error) {
