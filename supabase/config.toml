@@ -1,8 +1,10 @@
 [functions.meeting-book]
 verify_jwt = false
+entrypoint = "./functions/meeting-book/index.js"
 
 [functions.meeting-confirm]
 verify_jwt = true
+entrypoint = "./functions/meeting-confirm/index.js"
 
 [functions.contact-confirm]
 verify_jwt = true

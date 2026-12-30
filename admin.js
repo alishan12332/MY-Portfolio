@@ -19,7 +19,6 @@ const refreshMeetingsButton = document.querySelector("#refresh-meetings-button")
 let adminSupabase;
 let savedProjects = [];
 let contactRequests = [];
-const emailedContactRequestIds = new Set();
 
 function setAdminMessage(message, kind) {
   adminMessage.textContent = message;
@@ -199,20 +198,25 @@ function renderContactRequests(requests) {
     actions.className = "admin-request-actions";
     actions.append(open);
 
-    if (!emailedContactRequestIds.has(request.id)) {
+    if (request.status === "pending" || request.status === "failed") {
       const accept = document.createElement("button");
       accept.type = "button";
       accept.className = "admin-request-accept";
-      accept.textContent = "Accept and email WhatsApp details";
+      accept.textContent = request.status === "failed" ? "Retry email" : "Confirm";
       accept.addEventListener("click", () => reviewContactRequest(request, accept));
       actions.append(accept);
     }
 
     item.append(heading, meta, email, preview, actions);
-    if (emailedContactRequestIds.has(request.id)) {
+    if (request.status) {
       const status = document.createElement("p");
-      status.className = "admin-request-status is-sent";
-      status.textContent = "WhatsApp details emailed during this session.";
+      status.className = `admin-request-status is-${request.status}`;
+      status.textContent = {
+        pending: "Pending admin confirmation.",
+        sending: request.email_error || "Email sending is in progress.",
+        sent: `WhatsApp details emailed${request.email_sent_at ? ` on ${new Date(request.email_sent_at).toLocaleString()}` : ""}.`,
+        failed: `Email failed: ${request.email_error || "You can retry the email."}`
+      }[request.status] || request.status;
       item.append(status);
     }
     requestList.append(item);
@@ -231,17 +235,31 @@ async function reviewContactRequest(request, button) {
     if (error) throw error;
     if (!data?.email_sent) throw new Error("The confirmation email was not sent.");
 
-    emailedContactRequestIds.add(request.id);
-    renderContactRequests(contactRequests);
+    await loadContactRequests();
     setRequestMessage("Request accepted and WhatsApp details emailed to the client.", "success");
   } catch (error) {
+    const message = await getFunctionErrorMessage(error);
+    await loadContactRequests();
     setRequestMessage(
-      `Confirmation email was not sent. Automatic email is unavailable: ${error.message || error}`,
+      `Confirmation email was not sent: ${message}`,
       "error"
     );
     button.disabled = false;
-    button.textContent = "Accept and email WhatsApp details";
+    button.textContent = request.status === "failed" ? "Retry email" : "Confirm";
   }
+}
+
+async function getFunctionErrorMessage(error) {
+  const response = error?.context;
+  if (response && typeof response.clone === "function") {
+    try {
+      const body = await response.clone().json();
+      if (typeof body?.error === "string") return body.error;
+    } catch {
+      return error?.message || "The server could not send the email.";
+    }
+  }
+  return error?.message || "The server could not send the email.";
 }
 
 function openRequestDetails(request) {
@@ -264,7 +282,7 @@ async function loadContactRequests() {
   try {
     const { data, error } = await adminSupabase
       .from("contact_requests")
-      .select("id, name, email, service, message, created_at")
+      .select("id, name, email, service, message, created_at, status, email_sent_at, email_error")
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw error;

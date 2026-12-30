@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   createAvailableSlots,
   isMeetingTimeWithinSchedule,
-  sendClientMeetingEmail
+  buildClientMeetingEmail
 } from "../supabase/functions/_shared/meeting.js";
 
 const settings = {
@@ -70,34 +70,22 @@ test("accepts only aligned slots during configured work hours", () => {
   ), false);
 });
 
-test("includes the WhatsApp contact only in confirmed meeting emails", async () => {
-  const originalFetch = globalThis.fetch;
-  let emailPayload;
-  globalThis.fetch = async (_url, options) => {
-    emailPayload = JSON.parse(options.body);
-    return new Response(null, { status: 202 });
+test("includes the environment WhatsApp contact only in confirmed meeting emails", () => {
+  const env = {
+    WHATSAPP_NUMBER: "923001234567",
+    ADMIN_NOTIFICATION_EMAIL: "admin@example.com"
+  };
+  const booking = {
+    email: "client@example.com",
+    start_at: "2027-01-04T04:00:00.000Z",
+    service: "Web development",
+    meeting_url: "https://meet.google.com/test"
   };
 
-  try {
-    const env = {
-      RESEND_API_KEY: "test-key",
-      RESEND_FROM_EMAIL: "Portfolio <onboarding@resend.dev>",
-      ADMIN_NOTIFICATION_EMAIL: "admin@example.com"
-    };
-    const booking = {
-      email: "client@example.com",
-      start_at: "2027-01-04T04:00:00.000Z",
-      service: "Web development",
-      meeting_url: "https://meet.google.com/test"
-    };
-    await sendClientMeetingEmail(env, booking, settings, true);
-    assert.match(emailPayload.text, /03062393383/);
-    assert.match(emailPayload.text, /https:\/\/wa\.me\/923062393383/);
+  const confirmed = buildClientMeetingEmail(env, booking, settings, true);
+  assert.match(confirmed.text, /\+923001234567/);
+  assert.match(confirmed.text, /https:\/\/wa\.me\/923001234567/);
 
-    emailPayload = undefined;
-    await sendClientMeetingEmail(env, booking, settings, false);
-    assert.doesNotMatch(emailPayload.text, /03062393383|wa\.me/);
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+  const declined = buildClientMeetingEmail(env, booking, settings, false);
+  assert.doesNotMatch(declined.text, /923001234567|wa\.me/);
 });

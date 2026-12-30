@@ -250,7 +250,7 @@ contactForm?.addEventListener("submit", async (event) => {
     const { error } = await supabase.from("contact_requests").insert(request);
     if (error) throw error;
     contactForm.reset();
-    status.textContent = "Thanks for reaching out. Your request has been sent.";
+    status.textContent = "Thanks for reaching out. Your request is pending admin review.";
     status.dataset.kind = "success";
     status.hidden = false;
   } catch (error) {

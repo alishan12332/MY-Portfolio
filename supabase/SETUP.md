@@ -6,7 +6,7 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 
 1. Create a Supabase project.
 2. Open **SQL Editor**, paste in `supabase/schema.sql`, and run it. This creates the projects table, public read/admin-only write policies, image bucket, and current portfolio projects.
-3. Run `supabase/contact-requests.sql` in the SQL Editor to create the private contact-request table and its row-level security policies.
+3. Run `supabase/contact-requests.sql` in the SQL Editor to create the private contact-request table and its row-level security policies. Re-run it after updating the project to add the contact-email delivery status fields.
 4. Run `supabase/meeting-bookings.sql` to create the meeting schedule and private client-booking tables.
 5. In **Authentication → Settings**, turn off public sign-ups.
 6. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
@@ -37,7 +37,7 @@ The anon key is designed to be used by the browser. Row-level security keeps unp
 - Add a project, choose **Personal project** or **Company project**, and mark it published to show it on the portfolio.
 - Select an image to upload it to Supabase Storage, or enter an existing image URL.
 - Edit or delete projects from the saved-project list. Deleting a project also attempts to remove its uploaded image.
-- Review contact requests in the **Contact requests** panel. Use **Accept and email WhatsApp details** to email the requester; only authenticated portfolio admins can do this. This uses the existing contact-request table and does not require a schema change.
+- Contact requests are saved as `pending` and do not send the WhatsApp number on submission. Only an authenticated admin can confirm a request and trigger its email. Delivery state is stored so failed sends can be retried without re-sending requests already marked sent.
 
 The portfolio loads published database entries after configuration. If the database is not configured, the current HTML projects remain as a local preview. Database connection errors are shown on the portfolio instead of silently presenting the database as connected.
 
@@ -51,13 +51,13 @@ The portfolio has a guided booking chat. When enabled, it proposes the next free
 2. Create a JSON key for the service account. Keep the key private; do not commit it or paste it into the website.
 3. Share the calendar you want to use with the service account email and grant permission to make changes to events and create Google Meet links. Copy the calendar ID from Google Calendar settings.
 
-### Admin notification email
+### Gmail SMTP
 
-Create a Resend account, verify a sending domain/address, and create an API key. The sender address must be authorized by Resend.
+The Edge Functions send email through Gmail SMTP using Nodemailer over TLS on port 465. Enable 2-Step Verification on the Gmail account, then create a Google App Password. Use the App Password, not the account password. Supabase blocks outbound SMTP ports 25 and 587.
 
 ### Deploy Supabase Edge Functions and set secrets
 
-Install/use the Supabase CLI, link this folder to the existing Supabase project, and deploy both functions:
+Install/use the Supabase CLI, link this folder to the existing Supabase project, and deploy the Edge Functions:
 
 ```sh
 supabase link --project-ref YOUR_PROJECT_REF
@@ -73,18 +73,21 @@ In **Supabase Dashboard → Edge Functions → Secrets**, add these values. The 
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Service account email from Google Cloud |
 | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the service account JSON |
 | `GOOGLE_CALENDAR_ID` | Calendar ID to check and add events to |
-| `RESEND_API_KEY` | Resend API key |
-| `RESEND_FROM_EMAIL` | Verified sender, for example `Portfolio <meetings@example.com>` |
+| `GMAIL_USER` | Gmail address used to authenticate and send email |
+| `GMAIL_APP_PASSWORD` | Google App Password for that Gmail account |
+| `WHATSAPP_NUMBER` | International WhatsApp number using digits only, including country code; keep it in Edge Function secrets |
 | `ADMIN_NOTIFICATION_EMAIL` | `haseebahmadkharal7@gmail.com` |
 | `ADMIN_SITE_URL` | Exact URL of the separate admin Vercel project |
 | `ALLOWED_ORIGINS` | Comma-separated portfolio and admin URLs, for example `https://your-portfolio.vercel.app,https://your-admin.vercel.app`; for local admin testing, also allow `http://127.0.0.1:8765` |
+
+Remove any obsolete email-provider secrets from Supabase Edge Function secrets. Keep the Gmail credentials only in Edge Function secrets, never in browser code.
 
 After the secrets are saved, sign in to the admin panel, open **Clients**, and enable automatic client meeting booking. The feature is off by default. If a time is taken before approval, the request is moved to the next free time and the admin is asked to review it again. If configuration or email delivery fails, the dashboard reports the problem and allows retrying a failed client confirmation email.
 
 ## 5. Manage requests and clients
 
 - Open `admin.html` locally or at your deployed admin site and sign in.
-- Review incoming inquiries and meeting requests in **Clients**; open an inquiry to view its details, or use **Accept and email client** to send the WhatsApp contact details. If delivery fails, configure Resend and use **Retry confirmation email**.
+- Review incoming inquiries and meeting requests in **Clients**. Confirm a pending inquiry to email the requester the WhatsApp number and link; retry requests marked failed. If delivery is uncertain, check Gmail Sent before taking action, because automatic retry is blocked to prevent duplicates.
 - Confirm or decline a pending meeting. Confirming creates the calendar event and Meet link, then emails the client; resend failed confirmation emails from the meeting card.
 - Manage portfolio entries under **Projects**. Select an image to upload it to Supabase Storage, or enter an existing image URL.
 

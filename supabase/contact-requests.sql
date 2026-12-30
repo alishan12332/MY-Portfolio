@@ -18,8 +18,32 @@ create table if not exists public.contact_requests (
     )),
   message text not null
     check (message = btrim(message) and char_length(message) between 5 and 2000),
+  status text not null default 'pending'
+    check (status in ('pending', 'sending', 'sent', 'failed')),
+  email_sent_at timestamptz,
+  email_error text,
   created_at timestamptz not null default now()
 );
+
+alter table public.contact_requests
+  add column if not exists status text not null default 'pending',
+  add column if not exists email_sent_at timestamptz,
+  add column if not exists email_error text;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'contact_requests_status_check'
+      and conrelid = 'public.contact_requests'::regclass
+  ) then
+    alter table public.contact_requests
+      add constraint contact_requests_status_check
+      check (status in ('pending', 'sending', 'sent', 'failed'));
+  end if;
+end
+$$;
 
 create index if not exists contact_requests_created_at_idx
   on public.contact_requests (created_at desc);
@@ -27,7 +51,7 @@ create index if not exists contact_requests_created_at_idx
 alter table public.contact_requests enable row level security;
 
 revoke all on public.contact_requests from public, anon, authenticated;
-grant insert on public.contact_requests to anon, authenticated;
+grant insert (name, email, service, message) on public.contact_requests to anon, authenticated;
 grant select on public.contact_requests to authenticated;
 
 drop policy if exists "Anyone can submit contact requests" on public.contact_requests;

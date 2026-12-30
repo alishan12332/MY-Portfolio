@@ -1,4 +1,5 @@
 import { sendEmail } from "./email.js";
+import { getWhatsAppContact } from "./whatsapp.js";
 
 let cachedToken;
 let cachedTokenExpiresAt = 0;
@@ -159,6 +160,7 @@ export async function getCalendarBusyTimes(env, start, end) {
 export async function createCalendarEvent(env, booking, settings) {
   const token = await googleAccessToken(env);
   const calendarId = encodeURIComponent(env.GOOGLE_CALENDAR_ID);
+  const whatsapp = getWhatsAppContact(env);
   const response = await fetch(
     `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?conferenceDataVersion=1&sendUpdates=all`,
     {
@@ -173,7 +175,7 @@ export async function createCalendarEvent(env, booking, settings) {
           `Service: ${booking.service}`,
           `Project details: ${booking.project_summary}`,
           `Client email: ${booking.email}`,
-          `For meeting details, WhatsApp Haseeb at 03062393383: https://wa.me/923062393383`
+          `For meeting details, WhatsApp Haseeb at ${whatsapp.display}: ${whatsapp.url}`
         ].join("\n"),
         start: {
           dateTime: booking.start_at,
@@ -402,7 +404,7 @@ export async function sendAdminNotification(env, booking, settings) {
   if (!env.ADMIN_SITE_URL) {
     throw new Error("The admin dashboard URL is not configured.");
   }
-  if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL || !env.ADMIN_NOTIFICATION_EMAIL) {
+  if (!env.GMAIL_USER || !env.GMAIL_APP_PASSWORD || !env.ADMIN_NOTIFICATION_EMAIL) {
     throw new Error("Admin email notifications are not configured.");
   }
   const date = new Intl.DateTimeFormat("en", {
@@ -423,12 +425,13 @@ export async function sendAdminNotification(env, booking, settings) {
   await sendEmail(env, env.ADMIN_NOTIFICATION_EMAIL, `Meeting approval needed: ${booking.name}`, text);
 }
 
-export async function sendClientMeetingEmail(env, booking, settings, confirmed) {
+export function buildClientMeetingEmail(env, booking, settings, confirmed) {
   const date = new Intl.DateTimeFormat("en", {
     dateStyle: "full",
     timeStyle: "short",
     timeZone: settings.timezone
   }).format(new Date(booking.start_at));
+  const whatsapp = confirmed ? getWhatsAppContact(env) : null;
   const text = confirmed
     ? [
       `Your meeting is confirmed.`,
@@ -436,7 +439,7 @@ export async function sendClientMeetingEmail(env, booking, settings, confirmed) 
       `When: ${date} (${settings.timezone})`,
       `Service: ${booking.service}`,
       booking.meeting_url ? `Join the Google Meet: ${booking.meeting_url}` : "",
-      `For meeting details, WhatsApp Haseeb at 03062393383: https://wa.me/923062393383`,
+      `For meeting details, WhatsApp Haseeb at ${whatsapp.display}: ${whatsapp.url}`,
       `A calendar invitation has also been sent.`
     ].filter(Boolean).join("\n")
     : [
@@ -444,5 +447,10 @@ export async function sendClientMeetingEmail(env, booking, settings, confirmed) 
       `Please reply to this email or contact ${env.ADMIN_NOTIFICATION_EMAIL} to arrange another time.`
     ].join("\n");
   const subject = confirmed ? "Your client meeting is confirmed" : "Update on your meeting request";
-  await sendEmail(env, booking.email, subject, text, env.ADMIN_NOTIFICATION_EMAIL);
+  return { subject, text };
+}
+
+export async function sendClientMeetingEmail(env, booking, settings, confirmed) {
+  const email = buildClientMeetingEmail(env, booking, settings, confirmed);
+  await sendEmail(env, booking.email, email.subject, email.text, env.ADMIN_NOTIFICATION_EMAIL);
 }
