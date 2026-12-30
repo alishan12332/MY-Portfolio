@@ -402,6 +402,27 @@
   gap: 12px;
 }
 
+.admin-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-request-status {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-request-status.is-sent {
+  color: #247044;
+}
+
+.admin-request-status.is-failed {
+  color: #b42318;
+}
+
 .admin-request-item {
   min-width: 0;
   padding: 16px;
@@ -977,6 +998,7 @@
 
 .admin-meeting-link,
 .admin-request-open,
+.admin-request-accept,
 .admin-dialog-close {
   width: fit-content;
   border: 1px solid #dbeafe;
@@ -1015,8 +1037,14 @@
 
 .admin-meeting-link:hover,
 .admin-request-open:hover,
+.admin-request-accept:hover,
 .admin-dialog-close:hover {
   background: #eff6ff;
+}
+
+.admin-request-accept:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .admin-request-dialog {

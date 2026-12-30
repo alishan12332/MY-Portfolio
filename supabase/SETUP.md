@@ -37,7 +37,7 @@ The anon key is designed to be used by the browser. Row-level security keeps unp
 - Add a project, choose **Personal project** or **Company project**, and mark it published to show it on the portfolio.
 - Select an image to upload it to Supabase Storage, or enter an existing image URL.
 - Edit or delete projects from the saved-project list. Deleting a project also attempts to remove its uploaded image.
-- Review the latest contact requests in the **Contact requests** panel. Only authenticated portfolio admins can read them.
+- Review contact requests in the **Contact requests** panel. Use **Accept and email WhatsApp details** to email the requester; only authenticated portfolio admins can do this. This uses the existing contact-request table and does not require a schema change.
 
 The portfolio loads published database entries after configuration. If the database is not configured, the current HTML projects remain as a local preview. Database connection errors are shown on the portfolio instead of silently presenting the database as connected.
 
@@ -63,6 +63,7 @@ Install/use the Supabase CLI, link this folder to the existing Supabase project,
 supabase link --project-ref YOUR_PROJECT_REF
 supabase functions deploy meeting-book
 supabase functions deploy meeting-confirm
+supabase functions deploy contact-confirm
 ```
 
 In **Supabase Dashboard → Edge Functions → Secrets**, add these values. The Supabase URL and service-role key are provided to Edge Functions by Supabase; do not add either to browser code.
@@ -76,14 +77,14 @@ In **Supabase Dashboard → Edge Functions → Secrets**, add these values. The 
 | `RESEND_FROM_EMAIL` | Verified sender, for example `Portfolio <meetings@example.com>` |
 | `ADMIN_NOTIFICATION_EMAIL` | `haseebahmadkharal7@gmail.com` |
 | `ADMIN_SITE_URL` | Exact URL of the separate admin Vercel project |
-| `ALLOWED_ORIGINS` | Comma-separated portfolio and admin URLs, for example `https://your-portfolio.vercel.app,https://your-admin.vercel.app` |
+| `ALLOWED_ORIGINS` | Comma-separated portfolio and admin URLs, for example `https://your-portfolio.vercel.app,https://your-admin.vercel.app`; for local admin testing, also allow `http://127.0.0.1:8765` |
 
 After the secrets are saved, sign in to the admin panel, open **Clients**, and enable automatic client meeting booking. The feature is off by default. If a time is taken before approval, the request is moved to the next free time and the admin is asked to review it again. If configuration or email delivery fails, the dashboard reports the problem and allows retrying a failed client confirmation email.
 
 ## 5. Manage requests and clients
 
 - Open `admin.html` locally or at your deployed admin site and sign in.
-- Review incoming inquiries and meeting requests in **Clients**; open a request to view its details.
+- Review incoming inquiries and meeting requests in **Clients**; open an inquiry to view its details, or use **Accept and email client** to send the WhatsApp contact details. If delivery fails, configure Resend and use **Retry confirmation email**.
 - Confirm or decline a pending meeting. Confirming creates the calendar event and Meet link, then emails the client; resend failed confirmation emails from the meeting card.
 - Manage portfolio entries under **Projects**. Select an image to upload it to Supabase Storage, or enter an existing image URL.
 

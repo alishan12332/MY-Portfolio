@@ -18,6 +18,8 @@ const meetingBookingsMessage = document.querySelector("#meeting-bookings-message
 const refreshMeetingsButton = document.querySelector("#refresh-meetings-button");
 let adminSupabase;
 let savedProjects = [];
+let contactRequests = [];
+const emailedContactRequestIds = new Set();
 
 function setAdminMessage(message, kind) {
   adminMessage.textContent = message;
@@ -193,9 +195,53 @@ function renderContactRequests(requests) {
     open.textContent = "Open request";
     open.addEventListener("click", () => openRequestDetails(request));
 
-    item.append(heading, meta, email, preview, open);
+    const actions = document.createElement("div");
+    actions.className = "admin-request-actions";
+    actions.append(open);
+
+    if (!emailedContactRequestIds.has(request.id)) {
+      const accept = document.createElement("button");
+      accept.type = "button";
+      accept.className = "admin-request-accept";
+      accept.textContent = "Accept and email WhatsApp details";
+      accept.addEventListener("click", () => reviewContactRequest(request, accept));
+      actions.append(accept);
+    }
+
+    item.append(heading, meta, email, preview, actions);
+    if (emailedContactRequestIds.has(request.id)) {
+      const status = document.createElement("p");
+      status.className = "admin-request-status is-sent";
+      status.textContent = "WhatsApp details emailed during this session.";
+      item.append(status);
+    }
     requestList.append(item);
   });
+}
+
+async function reviewContactRequest(request, button) {
+  button.disabled = true;
+  button.textContent = "Sending email...";
+  setRequestMessage("Sending the WhatsApp contact details to the requester...");
+
+  try {
+    const { data, error } = await adminSupabase.functions.invoke("contact-confirm", {
+      body: { id: request.id }
+    });
+    if (error) throw error;
+    if (!data?.email_sent) throw new Error("The confirmation email was not sent.");
+
+    emailedContactRequestIds.add(request.id);
+    renderContactRequests(contactRequests);
+    setRequestMessage("Request accepted and WhatsApp details emailed to the client.", "success");
+  } catch (error) {
+    setRequestMessage(
+      `Confirmation email was not sent. Automatic email is unavailable: ${error.message || error}`,
+      "error"
+    );
+    button.disabled = false;
+    button.textContent = "Accept and email WhatsApp details";
+  }
 }
 
 function openRequestDetails(request) {
@@ -222,7 +268,8 @@ async function loadContactRequests() {
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw error;
-    renderContactRequests(data);
+    contactRequests = data;
+    renderContactRequests(contactRequests);
     setRequestMessage(`Showing the latest ${data.length} request${data.length === 1 ? "" : "s"}.`);
   } catch (error) {
     requestList.replaceChildren();

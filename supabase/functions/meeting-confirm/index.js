@@ -1,3 +1,4 @@
+import { isPortfolioAdmin } from "../_shared/admin-auth.js";
 import {
   availableMeetingSlots,
   corsHeaders,
@@ -10,23 +11,6 @@ import {
   sendClientMeetingEmail,
   supabaseRequest
 } from "../_shared/meeting.js";
-
-async function isAdminCaller(env, authorization) {
-  const response = await fetch(
-    `${env.SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/rpc/is_portfolio_admin`,
-    {
-      method: "POST",
-      headers: {
-        apikey: env.SUPABASE_ANON_KEY,
-        Authorization: authorization,
-        "Content-Type": "application/json"
-      },
-      body: "{}"
-    }
-  );
-  if (!response.ok) throw new Error("Could not verify admin access.");
-  return await response.json() === true;
-}
 
 async function getBooking(env, id) {
   const bookings = await supabaseRequest(
@@ -188,7 +172,7 @@ Deno.serve(async (request) => {
   const authorization = request.headers.get("authorization") || "";
   let claimedBooking;
   try {
-    if (!await isAdminCaller(env, authorization)) {
+    if (!await isPortfolioAdmin(env, authorization)) {
       return jsonResponse({ error: "Only an authorized portfolio admin can update meeting requests." }, 403, headers);
     }
 

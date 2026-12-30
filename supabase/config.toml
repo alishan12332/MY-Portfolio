@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.meeting-confirm]
 verify_jwt = true
+
+[functions.contact-confirm]
+verify_jwt = true
