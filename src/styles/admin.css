@@ -822,24 +822,6 @@
   font-size: 15px;
 }
 
-.adsense-site-form {
-  display: grid;
-  gap: 13px;
-  padding: 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #fbfcfe;
-}
-
-.adsense-site-form > .admin-primary-button {
-  justify-self: start;
-}
-
-.adsense-site-verification {
-  color: #526176;
-  font-size: 11px;
-}
-
 .adsense-sites-message {
   margin: 12px 0;
   color: #64748b;
@@ -883,22 +865,8 @@
 }
 
 .adsense-site-controls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: end;
-  gap: 10px;
-}
-
-.adsense-site-controls > label:not(.admin-checkbox) {
-  display: grid;
-  gap: 6px;
-  color: #526176;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.adsense-site-controls .admin-checkbox {
-  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .adsense-site-controls .admin-delete-button {
@@ -928,14 +896,6 @@
   .adsense-google-actions {
     justify-items: start;
     justify-content: flex-start;
-  }
-
-  .adsense-site-controls {
-    grid-template-columns: 1fr;
-  }
-
-  .adsense-site-controls .admin-checkbox {
-    grid-column: auto;
   }
 }
 

@@ -7,8 +7,7 @@ import {
 } from "../lib/meeting-metrics.js?v=20261230-3";
 import {
   ADSENSE_SITE_STATUSES,
-  getAdsenseReadySiteCount,
-  normalizeAdsenseSiteUrl
+  getAdsenseReadySiteCount
 } from "../lib/adsense-sites.js";
 
 const adminConfig = window.PORTFOLIO_SUPABASE_CONFIG;
@@ -18,10 +17,6 @@ const loginPanel = document.querySelector("#login-panel");
 const dashboard = document.querySelector("#admin-dashboard");
 const projectForm = document.querySelector("#project-form");
 const projectList = document.querySelector("#admin-project-list");
-const adsenseSiteForm = document.querySelector("#adsense-site-form");
-const adsenseSiteStatus = document.querySelector("#adsense-site-status");
-const adsenseSiteVerifiedAt = document.querySelector("#adsense-site-verified-at");
-const adsenseSiteVerifiedCheck = document.querySelector("#adsense-site-verified-check");
 const adsenseSiteList = document.querySelector("#adsense-site-list");
 const adsenseSitesMessage = document.querySelector("#adsense-sites-message");
 const adminAdsenseReadyCount = document.querySelector("#admin-adsense-ready-count");
@@ -211,20 +206,6 @@ async function loadSavedProjects() {
   renderSavedProjects(savedProjects);
 }
 
-function currentDateInputValue() {
-  const date = new Date();
-  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-  return date.toISOString().slice(0, 10);
-}
-
-function configureAdsenseVerificationFields(statusSelect, dateInput, checkbox) {
-  const ready = statusSelect.value === "ready";
-  dateInput.required = ready;
-  checkbox.disabled = !ready;
-  checkbox.required = ready;
-  if (!ready) checkbox.checked = false;
-}
-
 function setAdsenseSitesMessage(message, kind = "") {
   adsenseSitesMessage.textContent = message;
   adsenseSitesMessage.dataset.kind = kind;
@@ -235,7 +216,7 @@ function renderAdsenseSites(sites) {
   if (!sites.length) {
     const empty = document.createElement("p");
     empty.className = "admin-empty-list";
-    empty.textContent = "No AdSense sites have been added yet.";
+    empty.textContent = "No AdSense sites have been synced from Google yet.";
     adsenseSiteList.append(empty);
     return;
   }
@@ -258,111 +239,42 @@ function renderAdsenseSites(sites) {
     link.rel = "noopener noreferrer";
     link.textContent = site.website_url;
     const details = document.createElement("p");
-    details.textContent = `${site.source === "google" ? "Google AdSense · " : ""}${
-      statusLabels[site.approval_status] || site.approval_status
-    }${
-      site.verified_at ? ` · Last checked ${new Date(`${site.verified_at}T00:00:00`).toLocaleDateString()}` : ""
-    }${
-      site.source === "google" && site.last_synced_at
-        ? ` · Synced ${new Date(site.last_synced_at).toLocaleString()}`
-        : ""
-    }`;
+    details.textContent = site.source === "google"
+      ? `Google AdSense · ${statusLabels[site.approval_status] || site.approval_status}${
+          site.last_synced_at ? ` · Synced ${new Date(site.last_synced_at).toLocaleString()}` : ""
+        }`
+      : "Not synced from Google · excluded from the public Ready count.";
     heading.append(link, details);
 
-    if (site.source === "google") {
-      item.append(heading);
-      adsenseSiteList.append(item);
-      return;
+    item.append(heading);
+    if (site.source !== "google") {
+      const actions = document.createElement("div");
+      actions.className = "adsense-site-controls";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "admin-delete-button";
+      remove.textContent = "Delete unsynced record";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm(`Remove the unsynced record for ${site.website_url}?`)) return;
+        remove.disabled = true;
+        try {
+          const { error } = await adminSupabase
+            .from("adsense_approved_sites")
+            .delete()
+            .eq("id", site.id);
+          if (error) throw error;
+          if (await loadAdsenseSites()) {
+            setAdsenseSitesMessage("Unsynced record removed.", "success");
+          }
+        } catch (error) {
+          setAdsenseSitesMessage(`Could not remove the record: ${error.message || error}`, "error");
+        } finally {
+          remove.disabled = false;
+        }
+      });
+      actions.append(remove);
+      item.append(actions);
     }
-
-    const controls = document.createElement("div");
-    controls.className = "adsense-site-controls";
-    const statusLabel = document.createElement("label");
-    statusLabel.textContent = "Status";
-    const statusSelect = document.createElement("select");
-    statusSelect.setAttribute("aria-label", `AdSense status for ${site.website_url}`);
-    ADSENSE_SITE_STATUSES.forEach(({ value, label }) => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = label;
-      statusSelect.append(option);
-    });
-    statusSelect.value = site.approval_status;
-    statusLabel.append(statusSelect);
-
-    const verifiedLabel = document.createElement("label");
-    verifiedLabel.textContent = "Last checked";
-    const verifiedAt = document.createElement("input");
-    verifiedAt.type = "date";
-    verifiedAt.value = site.verified_at || "";
-    verifiedLabel.append(verifiedAt);
-
-    const confirmedLabel = document.createElement("label");
-    confirmedLabel.className = "admin-checkbox adsense-site-verification";
-    const confirmed = document.createElement("input");
-    confirmed.type = "checkbox";
-    confirmed.disabled = site.approval_status !== "ready";
-    confirmed.required = site.approval_status === "ready";
-    confirmedLabel.append(confirmed, document.createTextNode("Verified as Ready in AdSense"));
-
-    const save = document.createElement("button");
-    save.type = "button";
-    save.className = "admin-secondary-button";
-    save.textContent = "Save status";
-    save.addEventListener("click", async () => {
-      if (statusSelect.value === "ready" && (!verifiedAt.value || !confirmed.checked)) {
-        setAdsenseSitesMessage("Confirm the AdSense Ready status and enter the date you checked it.", "error");
-        return;
-      }
-      save.disabled = true;
-      try {
-        const { error } = await adminSupabase
-          .from("adsense_approved_sites")
-          .update({
-            approval_status: statusSelect.value,
-            verified_at: verifiedAt.value || null,
-            updated_at: new Date().toISOString()
-          })
-          .eq("id", site.id);
-        if (error) throw error;
-        if (await loadAdsenseSites()) {
-          setAdsenseSitesMessage("AdSense site status updated.", "success");
-        }
-      } catch (error) {
-        setAdsenseSitesMessage(`Could not update the site: ${error.message || error}`, "error");
-      } finally {
-        save.disabled = false;
-      }
-    });
-
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "admin-delete-button";
-    remove.textContent = "Delete";
-    remove.addEventListener("click", async () => {
-      if (!window.confirm(`Remove ${site.website_url} from the approval count?`)) return;
-      remove.disabled = true;
-      try {
-        const { error } = await adminSupabase
-          .from("adsense_approved_sites")
-          .delete()
-          .eq("id", site.id);
-        if (error) throw error;
-        if (await loadAdsenseSites()) {
-          setAdsenseSitesMessage("AdSense site removed and the public count refreshed.", "success");
-        }
-      } catch (error) {
-        setAdsenseSitesMessage(`Could not remove the site: ${error.message || error}`, "error");
-      } finally {
-        remove.disabled = false;
-      }
-    });
-
-    statusSelect.addEventListener("change", () => {
-      configureAdsenseVerificationFields(statusSelect, verifiedAt, confirmed);
-    });
-    controls.append(statusLabel, verifiedLabel, confirmedLabel, save, remove);
-    item.append(heading, controls);
     adsenseSiteList.append(item);
   });
 }
@@ -1438,61 +1350,6 @@ projectForm.addEventListener("submit", async (event) => {
     setAdminMessage("Project saved. Published changes are now available on the portfolio.", "success");
   } catch (error) {
     setAdminMessage(`Could not save the project: ${error.message || error}`, "error");
-  } finally {
-    submitButton.disabled = false;
-  }
-});
-
-adsenseSiteStatus.addEventListener("change", () => {
-  configureAdsenseVerificationFields(
-    adsenseSiteStatus,
-    adsenseSiteVerifiedAt,
-    adsenseSiteVerifiedCheck
-  );
-});
-adsenseSiteVerifiedAt.value = currentDateInputValue();
-adsenseSiteForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const formData = new FormData(adsenseSiteForm);
-  const submitButton = adsenseSiteForm.querySelector('button[type="submit"]');
-  const approvalStatus = String(formData.get("approval_status") || "");
-  const verifiedAt = String(formData.get("verified_at") || "");
-  let websiteUrl;
-
-  try {
-    websiteUrl = normalizeAdsenseSiteUrl(String(formData.get("website_url") || ""));
-  } catch (error) {
-    setAdsenseSitesMessage(error.message || String(error), "error");
-    return;
-  }
-  if (approvalStatus === "ready" && (!verifiedAt || !adsenseSiteVerifiedCheck.checked)) {
-    setAdsenseSitesMessage("Confirm the AdSense Ready status and enter the date you checked it.", "error");
-    return;
-  }
-
-  submitButton.disabled = true;
-  try {
-    const { error } = await adminSupabase
-      .from("adsense_approved_sites")
-      .insert({
-        website_url: websiteUrl,
-        approval_status: approvalStatus,
-        verified_at: verifiedAt || null
-      });
-    if (error) throw error;
-
-    adsenseSiteForm.reset();
-    adsenseSiteVerifiedAt.value = currentDateInputValue();
-    configureAdsenseVerificationFields(
-      adsenseSiteStatus,
-      adsenseSiteVerifiedAt,
-      adsenseSiteVerifiedCheck
-    );
-    if (await loadAdsenseSites()) {
-      setAdsenseSitesMessage("Website added. Only verified Ready sites affect the public count.", "success");
-    }
-  } catch (error) {
-    setAdsenseSitesMessage(`Could not add the website: ${error.message || error}`, "error");
   } finally {
     submitButton.disabled = false;
   }
