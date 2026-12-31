@@ -78,6 +78,10 @@ if (target === "portfolio") {
     ["src/components/navigation.js", "src/components/navigation.js"],
     ["src/lib/project-categories.js", "src/lib/project-categories.js"],
     ["src/lib/adsense-sites.js", "src/lib/adsense-sites.js"],
+    ["public/assets/videos/devices.mp4", "assets/videos/devices.mp4"],
+    ["public/assets/videos/mobile-shopping.mp4", "assets/videos/mobile-shopping.mp4"],
+    ["public/assets/videos/tablet-browsing.mp4", "assets/videos/tablet-browsing.mp4"],
+    ["public/assets/videos/poster.jpg", "assets/videos/poster.jpg"],
   ]) {
     copyFile(source, destination);
   }

@@ -1,6 +1,39 @@
 import { countProjectCategories } from "../lib/project-categories.js";
 import { getAdsenseReadySiteCount } from "../lib/adsense-sites.js";
 
+const servicesShowreel = document.querySelector("#services-showreel");
+if (servicesShowreel && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const clips = [
+    "assets/videos/devices.mp4",
+    "assets/videos/mobile-shopping.mp4",
+    "assets/videos/tablet-browsing.mp4"
+  ];
+  let clipIndex = 0;
+  let isSwitchingClip = false;
+
+  const playNextClip = () => {
+    if (isSwitchingClip) return;
+    isSwitchingClip = true;
+    clipIndex = (clipIndex + 1) % clips.length;
+    servicesShowreel.classList.add("is-transitioning");
+    servicesShowreel.src = clips[clipIndex];
+    servicesShowreel.load();
+  };
+
+  servicesShowreel.addEventListener("loadeddata", () => {
+    isSwitchingClip = false;
+    servicesShowreel.classList.remove("is-transitioning");
+    const playback = servicesShowreel.play();
+    if (playback) playback.catch(() => servicesShowreel.classList.add("is-paused"));
+  });
+  servicesShowreel.addEventListener("timeupdate", () => {
+    if (servicesShowreel.currentTime >= 6) playNextClip();
+  });
+  servicesShowreel.addEventListener("ended", playNextClip);
+  servicesShowreel.src = clips[clipIndex];
+  servicesShowreel.load();
+}
+
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
