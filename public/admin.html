@@ -11,13 +11,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../src/styles/styles.css?v=20261231-5" />
-  <link rel="stylesheet" href="../src/styles/admin.css?v=20261231-6" />
+  <link rel="stylesheet" href="../src/styles/admin.css?v=20261231-8" />
 </head>
 
 <body class="admin-page">
   <header class="admin-header">
-    <a class="admin-brand" href="index.html"><span aria-hidden="true">✦</span> HaseebTech <small>Admin workspace</small></a>
-    <a class="admin-back-link" href="index.html">Open portfolio <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>
+    <a class="admin-brand" href="index.html"><span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span> HaseebTech <small>Admin workspace</small></a>
+    <a class="admin-back-link" href="index.html"><span class="material-symbols-rounded" aria-hidden="true">open_in_new</span> Open portfolio</a>
   </header>
 
   <main class="admin-shell">
@@ -73,13 +73,13 @@
 
     <section class="admin-dashboard" id="admin-dashboard" hidden>
       <div class="admin-toolbar">
-        <p>Signed in as <strong id="admin-email"></strong></p>
-        <button class="admin-secondary-button" id="sign-out-button" type="button">Sign out</button>
+        <p class="admin-account-label"><span class="material-symbols-rounded" aria-hidden="true">account_circle</span><span>Signed in as <strong id="admin-email"></strong></span></p>
+        <button class="admin-secondary-button" id="sign-out-button" type="button"><span class="material-symbols-rounded" aria-hidden="true">logout</span>Sign out</button>
       </div>
 
       <div class="admin-navigation" role="tablist" aria-label="Admin workspace">
-        <button id="clients-tab" type="button" role="tab" aria-controls="clients-view" aria-selected="true">Clients</button>
-        <button id="projects-tab" type="button" role="tab" aria-controls="projects-view" aria-selected="false">Projects</button>
+        <button id="clients-tab" type="button" role="tab" aria-controls="clients-view" aria-selected="true"><span class="material-symbols-rounded" aria-hidden="true">groups</span>Clients</button>
+        <button id="projects-tab" type="button" role="tab" aria-controls="projects-view" aria-selected="false"><span class="material-symbols-rounded" aria-hidden="true">dashboard_customize</span>Projects</button>
       </div>
 
       <section class="admin-view" id="clients-view" role="tabpanel" aria-labelledby="clients-tab" tabindex="0">
@@ -87,7 +87,7 @@
           <div class="clients-overview-heading">
             <div>
               <p class="eyebrow">Client operations</p>
-              <h2>Client workspace</h2>
+              <h2><span class="material-symbols-rounded clients-title-icon" aria-hidden="true">space_dashboard</span>Client workspace</h2>
               <p>Review new inquiries, manage availability, and follow meeting approvals.</p>
             </div>
             <span class="clients-overview-label"><span aria-hidden="true"></span>Workspace overview</span>
@@ -112,9 +112,9 @@
           <div class="admin-panel-heading">
             <div>
               <p class="eyebrow">Project delivery</p>
-              <h2 id="client-orders-title">Orders &amp; handover</h2>
+              <h2 id="client-orders-title"><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">inventory_2</span>Orders &amp; handover</h2>
             </div>
-            <button class="admin-text-button" id="refresh-client-orders" type="button">Refresh</button>
+            <button class="admin-text-button" id="refresh-client-orders" type="button"><span class="material-symbols-rounded" aria-hidden="true">refresh</span>Refresh</button>
           </div>
           <p class="client-orders-help">Record a client project here. After you hand it over, send a private feedback request. Handover and support are never blocked if the client doesn’t respond.</p>
           <form class="client-order-form" id="client-order-form">
@@ -142,7 +142,7 @@
           <div class="admin-panel-heading">
             <div>
               <p class="eyebrow">Automatic scheduling</p>
-              <h2 id="meeting-settings-title">Meeting availability</h2>
+              <h2 id="meeting-settings-title"><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">schedule</span>Meeting availability</h2>
             </div>
           </div>
           <label class="admin-checkbox meeting-enable-option">
@@ -152,16 +152,16 @@
           <p class="meeting-schedule-summary" id="meeting-schedule-summary">Monday-Friday, 09:00-17:00 Asia/Karachi, 30-minute meetings.</p>
           <p class="meeting-settings-status" id="meeting-settings-status" role="status" aria-live="polite"></p>
           <p class="meeting-settings-help">The assistant proposes the next open time. You confirm it here; only then is the calendar invite and meeting link emailed to the client. Connect Google Calendar and email before enabling; see <a href="../supabase/SETUP.md">the setup guide</a>.</p>
-          <button class="admin-primary-button" id="save-meeting-settings" type="button">Save meeting settings</button>
+          <button class="admin-primary-button" id="save-meeting-settings" type="button"><span class="material-symbols-rounded" aria-hidden="true">save</span>Save meeting settings</button>
         </section>
 
         <section class="admin-panel meeting-bookings-panel" aria-labelledby="meeting-bookings-title">
           <div class="admin-panel-heading">
             <div>
               <p class="eyebrow">Appointments</p>
-              <h2 id="meeting-bookings-title">Client meetings</h2>
+              <h2 id="meeting-bookings-title"><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">event</span>Client meetings</h2>
             </div>
-            <button class="admin-text-button" id="refresh-meetings-button" type="button">Refresh</button>
+            <button class="admin-text-button" id="refresh-meetings-button" type="button"><span class="material-symbols-rounded" aria-hidden="true">refresh</span>Refresh</button>
           </div>
           <p class="meeting-bookings-message" id="meeting-bookings-message" role="status" aria-live="polite"></p>
           <div class="meeting-booking-list" id="meeting-booking-list"></div>
@@ -171,9 +171,9 @@
         <div class="admin-panel-heading">
           <div>
             <p class="eyebrow">Incoming inquiries</p>
-            <h2 id="contact-requests-title">Contact requests</h2>
+            <h2 id="contact-requests-title"><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">mail</span>Contact requests</h2>
           </div>
-          <button class="admin-text-button" id="refresh-requests-button" type="button">Refresh</button>
+          <button class="admin-text-button" id="refresh-requests-button" type="button"><span class="material-symbols-rounded" aria-hidden="true">refresh</span>Refresh</button>
         </div>
         <p class="admin-request-message" id="admin-request-message" role="status" aria-live="polite"></p>
         <div class="admin-request-list" id="admin-request-list"></div>
@@ -185,7 +185,7 @@
         <div class="admin-panel-heading">
           <div>
             <p class="eyebrow">Portfolio contact</p>
-            <h2 id="contact-email-settings-title">Public contact email</h2>
+            <h2 id="contact-email-settings-title"><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">alternate_email</span>Public contact email</h2>
           </div>
         </div>
         <p class="contact-email-settings-help">This address appears on the public portfolio and meeting-chat email fallback. It does not change your admin sign-in or Gmail sender account.</p>
@@ -195,7 +195,7 @@
             <input type="email" name="contact_email" value="haseebahmadkharal7@gmail.com" maxlength="254"
               autocomplete="email" required />
           </label>
-          <button class="admin-primary-button" type="submit">Save contact email</button>
+          <button class="admin-primary-button" type="submit"><span class="material-symbols-rounded" aria-hidden="true">save</span>Save contact email</button>
         </form>
         <p class="contact-email-settings-status" id="contact-email-settings-status" role="status" aria-live="polite"></p>
       </section>
@@ -204,9 +204,9 @@
           <div class="admin-panel-heading">
             <div>
               <p class="eyebrow">Project details</p>
-              <h2 id="project-form-heading">Add a project</h2>
+              <h2 id="project-form-heading"><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">add_box</span>Add a project</h2>
             </div>
-            <button class="admin-text-button" id="reset-form-button" type="button">Clear form</button>
+            <button class="admin-text-button" id="reset-form-button" type="button"><span class="material-symbols-rounded" aria-hidden="true">backspace</span>Clear form</button>
           </div>
           <form id="project-form">
             <input type="hidden" name="id" />
@@ -298,7 +298,7 @@
           <div class="admin-panel-heading">
             <div>
               <p class="eyebrow">Your database</p>
-              <h2>Saved projects</h2>
+              <h2><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">view_kanban</span>Saved projects</h2>
             </div>
           </div>
           <div class="admin-project-list" id="admin-project-list"></div>
@@ -308,14 +308,14 @@
         <div class="admin-panel-heading">
           <div>
             <p class="eyebrow">Google AdSense</p>
-            <h2 id="adsense-sites-title">Site approval tracker</h2>
+            <h2 id="adsense-sites-title"><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">verified</span>Site approval tracker</h2>
           </div>
           <div class="adsense-admin-toolbar">
             <div class="adsense-admin-count">Public Ready count <strong id="admin-adsense-ready-count">—</strong></div>
             <div class="adsense-google-actions">
               <span id="adsense-google-connection" role="status">Google account not connected</span>
               <button class="admin-secondary-button" id="connect-adsense-google" type="button">Connect Google AdSense</button>
-              <button class="admin-primary-button" id="sync-adsense-google" type="button" disabled>Sync now</button>
+              <button class="admin-primary-button" id="sync-adsense-google" type="button" disabled><span class="material-symbols-rounded" aria-hidden="true">sync</span>Sync now</button>
             </div>
           </div>
         </div>
@@ -328,7 +328,7 @@
         <div class="admin-panel-heading">
           <div>
             <p class="eyebrow">Portfolio proof</p>
-            <h2 id="admin-testimonials-title">Client feedback</h2>
+            <h2 id="admin-testimonials-title"><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">reviews</span>Client feedback</h2>
           </div>
         </div>
         <p class="testimonials-admin-help">Publish only genuine client feedback with their permission. The portfolio displays the five most recently published reviews.</p>
@@ -398,7 +398,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../src/lib/supabase.js?v=20261230-8"></script>
-  <script type="module" src="../src/admin/admin.js?v=20261231-7"></script>
+  <script type="module" src="../src/admin/admin.js?v=20261231-8"></script>
 </body>
 
 </html>

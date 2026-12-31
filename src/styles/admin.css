@@ -1853,3 +1853,203 @@
     padding: 20px;
   }
 }
+
+.admin-shell {
+  width: min(1320px, 94%);
+}
+
+.admin-dashboard {
+  gap: 18px;
+}
+
+.admin-toolbar {
+  min-height: 64px;
+  gap: 14px;
+  padding: 10px 16px;
+  border-color: #e4eaf3;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 22px rgba(27, 59, 107, 0.04);
+}
+
+.admin-account-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-account-label > .material-symbols-rounded {
+  color: #2563eb;
+  font-size: 22px;
+}
+
+.admin-toolbar #sign-out-button,
+.admin-primary-button,
+.admin-secondary-button,
+.admin-text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.admin-toolbar #sign-out-button .material-symbols-rounded,
+.admin-primary-button .material-symbols-rounded,
+.admin-secondary-button .material-symbols-rounded,
+.admin-text-button .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.admin-navigation {
+  display: grid;
+  width: min(460px, 100%);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #e1e8f1;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(27, 59, 107, 0.035);
+}
+
+.admin-navigation button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 10px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+  transition: color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-navigation button:hover:not([aria-selected="true"]) {
+  color: #1d4ed8;
+  background: #f5f8fe;
+}
+
+.admin-navigation button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.3);
+  outline-offset: 2px;
+}
+
+.admin-navigation button[aria-selected="true"] {
+  border: 0;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  box-shadow: 0 5px 13px rgba(37, 99, 235, 0.2);
+}
+
+.admin-navigation button .material-symbols-rounded {
+  font-size: 19px;
+}
+
+.admin-view {
+  gap: 18px;
+}
+
+.admin-panel {
+  border-color: #e1e8f1;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(27, 59, 107, 0.045);
+}
+
+.admin-panel-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.admin-panel-icon {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid #dce8f8;
+  border-radius: 12px;
+  color: #2563eb;
+  background: #f1f6ff;
+  font-size: 20px;
+}
+
+.clients-overview-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clients-title-icon {
+  color: #2563eb;
+  font-size: 27px;
+}
+
+.admin-text-button {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.admin-text-button:hover {
+  border-color: #dbeafe;
+}
+
+.client-orders-panel,
+.meeting-settings-panel,
+.meeting-bookings-panel,
+.contact-requests-panel,
+.contact-email-settings-panel,
+.project-form-panel,
+.saved-projects-panel,
+.adsense-sites-panel,
+.client-testimonials-panel {
+  scroll-margin-top: 100px;
+}
+
+@media (max-width: 560px) {
+  .admin-shell {
+    width: 92%;
+  }
+
+  .admin-toolbar {
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+
+  .admin-account-label {
+    flex: 1 1 100%;
+  }
+
+  .admin-navigation {
+    width: 100%;
+  }
+
+  .admin-navigation button {
+    min-width: 0;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .admin-panel {
+    padding: 20px;
+  }
+
+  .admin-panel-heading h2 {
+    gap: 8px;
+    font-size: 18px;
+  }
+
+  .admin-panel-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 11px;
+    font-size: 18px;
+  }
+}

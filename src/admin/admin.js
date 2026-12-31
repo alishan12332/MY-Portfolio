@@ -127,7 +127,13 @@ function clearProjectForm() {
   projectForm.elements.slug.value = "";
   projectForm.elements.published.checked = true;
   projectForm.elements.sort_order.value = "0";
-  document.querySelector("#project-form-heading").textContent = "Add a project";
+  setProjectFormHeading("Add a project");
+}
+
+function setProjectFormHeading(label) {
+  const heading = document.querySelector("#project-form-heading");
+  const icon = heading.querySelector(".admin-panel-icon");
+  heading.replaceChildren(icon, document.createTextNode(label));
 }
 
 function setProjectForm(project) {
@@ -155,7 +161,7 @@ function setProjectForm(project) {
   projectForm.elements.sort_order.value = String(project.sort_order ?? 0);
   projectForm.elements.published.checked = Boolean(project.published);
   projectForm.elements.image_file.value = "";
-  document.querySelector("#project-form-heading").textContent = "Edit project";
+  setProjectFormHeading("Edit project");
   projectForm.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
