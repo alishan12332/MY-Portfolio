@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../src/styles/styles.css?v=20261231-2" />
-  <link rel="stylesheet" href="../src/styles/admin.css?v=20261231-1" />
+  <link rel="stylesheet" href="../src/styles/styles.css?v=20261231-3" />
+  <link rel="stylesheet" href="../src/styles/admin.css?v=20261231-2" />
 </head>
 
 <body class="admin-page">
@@ -295,6 +295,57 @@
         <p class="adsense-sites-message" id="adsense-sites-message" role="status" aria-live="polite"></p>
         <div class="adsense-site-list" id="adsense-site-list"></div>
       </section>
+      <section class="admin-panel client-testimonials-panel" aria-labelledby="admin-testimonials-title">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="eyebrow">Portfolio proof</p>
+            <h2 id="admin-testimonials-title">Client feedback</h2>
+          </div>
+        </div>
+        <p class="testimonials-admin-help">Publish only genuine client feedback with their permission. The portfolio displays the five most recently published reviews.</p>
+        <form class="testimonial-admin-form" id="testimonial-admin-form">
+          <h3 id="testimonial-form-title">Add a testimonial</h3>
+          <input type="hidden" name="id" />
+          <label>
+            Client’s feedback
+            <textarea name="testimonial" rows="4" maxlength="1200" required placeholder="Paste the client’s approved words"></textarea>
+          </label>
+          <div class="admin-field-row">
+            <label>
+              Client name
+              <input type="text" name="client_name" maxlength="100" required />
+            </label>
+            <label>
+              Role or title <span class="admin-optional">(optional)</span>
+              <input type="text" name="client_title" maxlength="100" placeholder="Founder, Product Manager..." />
+            </label>
+          </div>
+          <div class="admin-field-row">
+            <label>
+              Company <span class="admin-optional">(optional)</span>
+              <input type="text" name="company_name" maxlength="100" />
+            </label>
+            <label>
+              Related project <span class="admin-optional">(optional)</span>
+              <input type="text" name="project_name" maxlength="120" />
+            </label>
+          </div>
+          <label class="admin-checkbox">
+            <input type="checkbox" name="published" />
+            Publish on portfolio
+          </label>
+          <label class="admin-checkbox testimonial-permission">
+            <input type="checkbox" name="permission_confirmed" />
+            I have the client’s permission to publish this quote and attribution.
+          </label>
+          <div class="testimonial-admin-actions">
+            <button class="admin-primary-button" type="submit">Save feedback</button>
+            <button class="admin-secondary-button" id="clear-testimonial-form" type="button">Clear form</button>
+          </div>
+        </form>
+        <p class="testimonial-admin-message" id="testimonial-admin-message" role="status" aria-live="polite"></p>
+        <div class="testimonial-admin-list" id="testimonial-admin-list"></div>
+      </section>
       </section>
     </section>
 
@@ -318,7 +369,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../src/lib/supabase.js?v=20261230-8"></script>
-  <script type="module" src="../src/admin/admin.js?v=20261231-1"></script>
+  <script type="module" src="../src/admin/admin.js?v=20261231-2"></script>
 </body>
 
 </html>

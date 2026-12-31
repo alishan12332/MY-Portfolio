@@ -230,6 +230,80 @@ async function loadDatabaseProjects() {
 
 loadDatabaseProjects();
 
+function renderClientTestimonials(testimonials) {
+  const section = document.querySelector("#client-feedback");
+  const grid = document.querySelector("#client-testimonial-grid");
+  const status = document.querySelector("#client-testimonial-status");
+  grid.replaceChildren();
+
+  testimonials.forEach((testimonial) => {
+    const card = document.createElement("article");
+    card.className = "client-testimonial-card reveal";
+
+    const quoteIcon = document.createElement("span");
+    quoteIcon.className = "material-symbols-rounded testimonial-quote-icon";
+    quoteIcon.setAttribute("aria-hidden", "true");
+    quoteIcon.textContent = "format_quote";
+
+    const quote = document.createElement("blockquote");
+    quote.textContent = testimonial.testimonial;
+
+    const attribution = document.createElement("div");
+    attribution.className = "testimonial-attribution";
+    const client = document.createElement("strong");
+    client.textContent = testimonial.client_name;
+    attribution.append(client);
+
+    const details = [testimonial.client_title, testimonial.company_name].filter(Boolean).join(" · ");
+    if (details) {
+      const detailLine = document.createElement("p");
+      detailLine.textContent = details;
+      attribution.append(detailLine);
+    }
+
+    if (testimonial.project_name) {
+      const project = document.createElement("p");
+      project.className = "testimonial-project";
+      project.textContent = `Project: ${testimonial.project_name}`;
+      attribution.append(project);
+    }
+
+    card.append(quoteIcon, quote, attribution);
+    grid.append(card);
+  });
+
+  section.hidden = testimonials.length === 0;
+  status.hidden = true;
+  grid.querySelectorAll(".reveal").forEach((card) => revealObserver.observe(card));
+}
+
+async function loadClientTestimonials() {
+  const section = document.querySelector("#client-feedback");
+  const status = document.querySelector("#client-testimonial-status");
+  if (!section || !status) return;
+  if (!window.PORTFOLIO_SUPABASE_CONFIG?.url || !window.PORTFOLIO_SUPABASE_CONFIG?.anonKey) return;
+
+  try {
+    const supabase = window.getPortfolioSupabaseClient?.();
+    if (!supabase) throw new Error("The database client could not load.");
+    const { data, error } = await supabase
+      .from("client_testimonials")
+      .select("testimonial, client_name, client_title, company_name, project_name, created_at")
+      .eq("published", true)
+      .eq("permission_confirmed", true)
+      .order("published_at", { ascending: false })
+      .limit(5);
+    if (error) throw error;
+    renderClientTestimonials(data || []);
+  } catch {
+    section.hidden = false;
+    status.textContent = "Client feedback is temporarily unavailable.";
+    status.hidden = false;
+  }
+}
+
+loadClientTestimonials();
+
 const contactForm = document.querySelector("#contact-form");
 contactForm?.addEventListener("submit", async (event) => {
   event.preventDefault();

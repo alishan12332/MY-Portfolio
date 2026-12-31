@@ -25,6 +25,10 @@ const adsenseSiteVerifiedCheck = document.querySelector("#adsense-site-verified-
 const adsenseSiteList = document.querySelector("#adsense-site-list");
 const adsenseSitesMessage = document.querySelector("#adsense-sites-message");
 const adminAdsenseReadyCount = document.querySelector("#admin-adsense-ready-count");
+const testimonialForm = document.querySelector("#testimonial-admin-form");
+const testimonialList = document.querySelector("#testimonial-admin-list");
+const testimonialMessage = document.querySelector("#testimonial-admin-message");
+const clearTestimonialFormButton = document.querySelector("#clear-testimonial-form");
 const requestList = document.querySelector("#admin-request-list");
 const requestMessage = document.querySelector("#admin-request-message");
 const refreshRequestsButton = document.querySelector("#refresh-requests-button");
@@ -47,6 +51,7 @@ let savedProjects = [];
 let contactRequests = [];
 let meetingBookings = [];
 let adsenseSites = [];
+let clientTestimonials = [];
 let emailSentToastTimer;
 
 function showEmailSentToast(message) {
@@ -358,6 +363,122 @@ async function loadAdsenseSites() {
     adsenseSiteList.replaceChildren();
     setAdsenseSitesMessage(
       `Could not load AdSense sites. Run supabase/migrations/20261231121500_adsense_approved_sites.sql. Details: ${error.message || error}`,
+      "error"
+    );
+    return false;
+  }
+}
+
+function setTestimonialMessage(message, kind = "") {
+  testimonialMessage.textContent = message;
+  testimonialMessage.dataset.kind = kind;
+}
+
+function clearTestimonialForm() {
+  testimonialForm.reset();
+  testimonialForm.elements.namedItem("id").value = "";
+  document.querySelector("#testimonial-form-title").textContent = "Add a testimonial";
+  testimonialForm.querySelector('button[type="submit"]').textContent = "Save feedback";
+}
+
+function editTestimonial(testimonial) {
+  testimonialForm.elements.namedItem("id").value = testimonial.id;
+  testimonialForm.elements.namedItem("testimonial").value = testimonial.testimonial;
+  testimonialForm.elements.namedItem("client_name").value = testimonial.client_name;
+  testimonialForm.elements.namedItem("client_title").value = testimonial.client_title || "";
+  testimonialForm.elements.namedItem("company_name").value = testimonial.company_name || "";
+  testimonialForm.elements.namedItem("project_name").value = testimonial.project_name || "";
+  testimonialForm.elements.namedItem("published").checked = testimonial.published;
+  testimonialForm.elements.namedItem("permission_confirmed").checked = testimonial.permission_confirmed;
+  document.querySelector("#testimonial-form-title").textContent = "Edit testimonial";
+  testimonialForm.querySelector('button[type="submit"]').textContent = "Update feedback";
+  testimonialForm.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderClientTestimonials(testimonials) {
+  testimonialList.replaceChildren();
+  if (!testimonials.length) {
+    const empty = document.createElement("p");
+    empty.className = "admin-empty-list";
+    empty.textContent = "No client feedback has been added yet.";
+    testimonialList.append(empty);
+    return;
+  }
+
+  testimonials.forEach((testimonial) => {
+    const item = document.createElement("article");
+    item.className = "testimonial-admin-item";
+    const quote = document.createElement("blockquote");
+    quote.textContent = testimonial.testimonial;
+    const attribution = document.createElement("p");
+    attribution.className = "testimonial-admin-attribution";
+    attribution.textContent = [
+      testimonial.client_name,
+      testimonial.client_title,
+      testimonial.company_name,
+      testimonial.project_name ? `Project: ${testimonial.project_name}` : null
+    ].filter(Boolean).join(" · ");
+
+    const meta = document.createElement("p");
+    meta.className = "testimonial-admin-meta";
+    meta.textContent = `${testimonial.published ? "Published" : "Draft"} · ${
+      testimonial.permission_confirmed ? "Permission confirmed" : "Permission not confirmed"
+    }`;
+
+    const actions = document.createElement("div");
+    actions.className = "testimonial-admin-item-actions";
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "admin-secondary-button";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => editTestimonial(testimonial));
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "admin-delete-button";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", async () => {
+      if (!window.confirm(`Delete the testimonial from ${testimonial.client_name}?`)) return;
+      remove.disabled = true;
+      try {
+        const { error } = await adminSupabase
+          .from("client_testimonials")
+          .delete()
+          .eq("id", testimonial.id);
+        if (error) throw error;
+        if (await loadAdminTestimonials()) {
+          setTestimonialMessage("Client feedback deleted.", "success");
+        }
+      } catch (error) {
+        setTestimonialMessage(`Could not delete the feedback: ${error.message || error}`, "error");
+      } finally {
+        remove.disabled = false;
+      }
+    });
+
+    actions.append(edit, remove);
+    item.append(quote, attribution, meta, actions);
+    testimonialList.append(item);
+  });
+}
+
+async function loadAdminTestimonials() {
+  setTestimonialMessage("Loading client feedback...");
+  try {
+    const { data, error } = await adminSupabase
+      .from("client_testimonials")
+      .select("id, testimonial, client_name, client_title, company_name, project_name, permission_confirmed, published, published_at, created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+
+    clientTestimonials = data || [];
+    renderClientTestimonials(clientTestimonials);
+    setTestimonialMessage(`Showing all ${clientTestimonials.length} testimonial${clientTestimonials.length === 1 ? "" : "s"} (drafts included).`);
+    return true;
+  } catch (error) {
+    testimonialList.replaceChildren();
+    setTestimonialMessage(
+      `Could not load client feedback. Run supabase/migrations/20261231122500_client_testimonials.sql. Details: ${error.message || error}`,
       "error"
     );
     return false;
@@ -863,7 +984,8 @@ async function verifyAdmin(session) {
     loadContactRequests(),
     loadMeetingBookings(),
     loadMeetingSettings(),
-    loadAdsenseSites()
+    loadAdsenseSites(),
+    loadAdminTestimonials()
   ]);
 }
 
@@ -1066,6 +1188,68 @@ adsenseSiteForm.addEventListener("submit", async (event) => {
   } finally {
     submitButton.disabled = false;
   }
+});
+
+testimonialForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formData = new FormData(testimonialForm);
+  const id = String(formData.get("id") || "");
+  const testimonialText = String(formData.get("testimonial") || "").trim();
+  const clientName = String(formData.get("client_name") || "").trim();
+  const clientTitle = String(formData.get("client_title") || "").trim();
+  const companyName = String(formData.get("company_name") || "").trim();
+  const projectName = String(formData.get("project_name") || "").trim();
+  const published = formData.get("published") === "on";
+  const permissionConfirmed = formData.get("permission_confirmed") === "on";
+  const submitButton = testimonialForm.querySelector('button[type="submit"]');
+
+  if (published && !permissionConfirmed) {
+    setTestimonialMessage("Confirm the client’s permission before publishing this feedback.", "error");
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const existing = clientTestimonials.find((item) => item.id === id);
+  const testimonial = {
+    testimonial: testimonialText,
+    client_name: clientName,
+    client_title: clientTitle || null,
+    company_name: companyName || null,
+    project_name: projectName || null,
+    published,
+    permission_confirmed: permissionConfirmed,
+    published_at: published
+      ? existing?.published && existing.published_at
+        ? existing.published_at
+        : now
+      : null,
+    updated_at: now
+  };
+
+  submitButton.disabled = true;
+  try {
+    const result = id
+      ? await adminSupabase.from("client_testimonials").update(testimonial).eq("id", id)
+      : await adminSupabase.from("client_testimonials").insert(testimonial);
+    if (result.error) throw result.error;
+
+    clearTestimonialForm();
+    if (await loadAdminTestimonials()) {
+      setTestimonialMessage(
+        published ? "Feedback saved and published on the portfolio." : "Feedback saved as a draft.",
+        "success"
+      );
+    }
+  } catch (error) {
+    setTestimonialMessage(`Could not save client feedback: ${error.message || error}`, "error");
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+clearTestimonialFormButton.addEventListener("click", () => {
+  clearTestimonialForm();
+  setTestimonialMessage("");
 });
 
 async function deleteProject(project) {
