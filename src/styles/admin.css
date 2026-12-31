@@ -844,16 +844,55 @@
 
 .adsense-site-item {
   display: grid;
-  gap: 14px;
-  padding: 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #dfe7f2;
+  border-radius: 14px;
   background: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
-.adsense-site-heading a {
+.adsense-site-item:hover {
+  border-color: #c8d8ee;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+  transform: translateY(-1px);
+}
+
+.adsense-site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.adsense-site-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.adsense-site-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid #dce8f8;
+  border-radius: 12px;
+  color: #2563eb;
+  background: #f3f7ff;
+  font-size: 21px;
+}
+
+.adsense-site-heading {
+  min-width: 0;
+}
+
+.adsense-site-link {
   color: #1d4ed8;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -861,7 +900,67 @@
 .adsense-site-heading p {
   margin: 4px 0 0;
   color: #778499;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.adsense-site-status {
+  display: inline-flex;
+  min-height: 32px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #dbe3ee;
+  border-radius: 999px;
+  color: #526176;
+  background: #f8fafc;
   font-size: 11px;
+  font-weight: 700;
+}
+
+.adsense-site-status .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.adsense-site-status[data-status="ready"] {
+  border-color: #b7e4c7;
+  color: #137547;
+  background: #effaf3;
+}
+
+.adsense-site-status[data-status="getting_ready"] {
+  border-color: #f1d8a8;
+  color: #946200;
+  background: #fff8e8;
+}
+
+.adsense-site-status[data-status="requires_review"] {
+  border-color: #c9d8fa;
+  color: #3455a4;
+  background: #f2f6ff;
+}
+
+.adsense-site-status[data-status="needs_attention"] {
+  border-color: #f1c5c2;
+  color: #b42318;
+  background: #fff4f3;
+}
+
+.adsense-site-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 54px;
+  color: #778499;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.adsense-site-meta .material-symbols-rounded {
+  font-size: 15px;
 }
 
 .adsense-site-controls {
@@ -890,6 +989,15 @@
 @media (max-width: 620px) {
   .adsense-sites-panel .admin-panel-heading {
     align-items: flex-start;
+  }
+
+  .adsense-site-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .adsense-site-meta {
+    margin-left: 0;
   }
 
   .adsense-admin-toolbar,
