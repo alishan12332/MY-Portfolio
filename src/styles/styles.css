@@ -104,6 +104,13 @@ body .material-symbols-rounded {
   transform: scaleX(1);
 }
 
+.nav-links .services-nav-icon {
+  margin-right: 4px;
+  font-size: 15px;
+  line-height: 1;
+  vertical-align: -3px;
+}
+
 .menu-button {
   display: none;
 }
