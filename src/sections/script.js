@@ -92,21 +92,19 @@ filterButtons.forEach((button) => {
 updateProjectCounts();
 
 async function loadPublicContactEmail() {
-  const link = document.querySelector("#public-contact-email");
-  if (!link) return;
-
-  const status = document.querySelector("#contact-email-status");
+  const links = document.querySelectorAll("[data-public-contact-email]");
+  if (!links.length) return;
   try {
     const supabase = window.getPortfolioSupabaseClient?.();
     if (!supabase) throw new Error("The Supabase client could not load.");
     const email = await getPublicContactEmail(supabase);
-    link.href = `mailto:${email}`;
-    link.querySelector("span").textContent = `Or email ${email}`;
-    link.hidden = false;
-    status.hidden = true;
+    links.forEach((link) => {
+      link.href = `mailto:${email}`;
+      const label = link.querySelector("[data-contact-email-label]");
+      if (label) label.textContent = `${label.dataset.contactEmailPrefix || ""}${email}`;
+    });
   } catch (error) {
     console.error("Could not load the public contact email:", error);
-    status.textContent = "Direct email is unavailable right now. Please use the contact form.";
   }
 }
 

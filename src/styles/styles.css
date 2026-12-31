@@ -1056,17 +1056,6 @@ body .material-symbols-rounded {
   font-size: 15px;
 }
 
-#public-contact-email[hidden] {
-  display: none !important;
-}
-
-.contact-email-status {
-  margin: 18px 0 0;
-  color: #b9c0c4;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
 .contact-email b {
   font-size: 24px;
   font-weight: 400;
@@ -1099,6 +1088,11 @@ footer {
 footer a {
   color: #879196;
   text-decoration: none;
+}
+
+.footer-contact-email {
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .reveal {
@@ -4583,5 +4577,22 @@ body.feedback-page {
 
   .client-testimonial-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  footer {
+    height: auto;
+    min-height: 78px;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    padding: 16px 6%;
+  }
+
+  footer p {
+    margin: 0;
+  }
+
+  .footer-contact-email {
+    flex-basis: 100%;
+    order: 1;
   }
 }

@@ -13,7 +13,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="../src/styles/styles.css?v=20261231-4" />
+  <link rel="stylesheet" href="../src/styles/styles.css?v=20261231-5" />
 </head>
 
 <body>
@@ -350,9 +350,10 @@
           <p class="contact-form-note">Your request is sent securely and is visible only to the portfolio admin.</p>
           <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite" hidden></p>
         </form>
-        <p class="contact-email-status" id="contact-email-status" role="status" aria-live="polite">Loading contact email...</p>
-        <a class="contact-email" id="public-contact-email" href="mailto:haseebahmadkharal7@gmail.com" hidden>
-          <span></span><b class="material-symbols-rounded"
+        <a class="contact-email" id="public-contact-email" data-public-contact-email
+          href="mailto:haseebahmadkharal7@gmail.com">
+          <span data-contact-email-label data-contact-email-prefix="Or email ">Or email haseebahmadkharal7@gmail.com</span><b
+            class="material-symbols-rounded"
             aria-hidden="true">arrow_outward</b>
         </a>
         <div class="social-links">
@@ -401,12 +402,15 @@
 
   <footer>
     <p>© <span id="year"></span> HaseebTech</p>
+    <a class="footer-contact-email" data-public-contact-email href="mailto:haseebahmadkharal7@gmail.com">
+      <span data-contact-email-label>haseebahmadkharal7@gmail.com</span>
+    </a>
     <a href="#home">Back to top <span class="material-symbols-rounded" aria-hidden="true">north</span></a>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../src/lib/supabase.js?v=20261230-8"></script>
-  <script type="module" src="../src/sections/script.js?v=20261231-4"></script>
+  <script type="module" src="../src/sections/script.js?v=20261231-5"></script>
   <script type="module" src="../src/sections/booking-chat.js?v=20261231-1"></script>
   <script type="module" src="../src/components/navigation.js?v=20261230-1"></script>
 </body>
