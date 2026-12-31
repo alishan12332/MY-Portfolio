@@ -6,9 +6,11 @@ import {
   getMeetingStatusLabel
 } from "../lib/meeting-metrics.js?v=20261230-3";
 import {
-  ADSENSE_SITE_STATUSES,
-  getAdsenseReadySiteCount
-} from "../lib/adsense-sites.js";
+  getAdsenseReadySiteCount,
+  getAdsenseSitePreview
+} from "../lib/adsense-sites.js?v=20261231-1";
+import { createAdsenseSiteCard } from "./adsense-site-cards.js?v=20261231-1";
+import { normalizeContactEmail } from "../lib/contact-email.js?v=20261231-1";
 
 const adminConfig = window.PORTFOLIO_SUPABASE_CONFIG;
 const adminMessage = document.querySelector("#admin-message");
@@ -18,6 +20,7 @@ const dashboard = document.querySelector("#admin-dashboard");
 const projectForm = document.querySelector("#project-form");
 const projectList = document.querySelector("#admin-project-list");
 const adsenseSiteList = document.querySelector("#adsense-site-list");
+const adsenseSiteViewAll = document.querySelector("#adsense-site-view-all");
 const adsenseSitesMessage = document.querySelector("#adsense-sites-message");
 const adminAdsenseReadyCount = document.querySelector("#admin-adsense-ready-count");
 const adsenseGoogleConnection = document.querySelector("#adsense-google-connection");
@@ -48,6 +51,8 @@ const saveMeetingSettingsButton = document.querySelector("#save-meeting-settings
 const meetingBookingList = document.querySelector("#meeting-booking-list");
 const meetingBookingsMessage = document.querySelector("#meeting-bookings-message");
 const refreshMeetingsButton = document.querySelector("#refresh-meetings-button");
+const contactEmailForm = document.querySelector("#contact-email-settings-form");
+const contactEmailSettingsStatus = document.querySelector("#contact-email-settings-status");
 let adminSupabase;
 let savedProjects = [];
 let contactRequests = [];
@@ -211,8 +216,59 @@ function setAdsenseSitesMessage(message, kind = "") {
   adsenseSitesMessage.dataset.kind = kind;
 }
 
+function setContactEmailSettingsMessage(message, kind = "") {
+  contactEmailSettingsStatus.textContent = message;
+  contactEmailSettingsStatus.dataset.kind = kind;
+}
+
+async function loadContactEmailSetting() {
+  try {
+    const { data, error } = await adminSupabase
+      .from("portfolio_settings")
+      .select("contact_email")
+      .eq("id", 1)
+      .single();
+    if (error) throw error;
+    contactEmailForm.elements.contact_email.value = normalizeContactEmail(data.contact_email);
+    setContactEmailSettingsMessage("Current public email loaded.", "success");
+  } catch (error) {
+    setContactEmailSettingsMessage(
+      `Could not load the public contact email. Apply the portfolio contact email migration, then refresh. Details: ${error.message || error}`,
+      "error"
+    );
+  }
+}
+
+async function saveContactEmailSetting(event) {
+  event.preventDefault();
+  const submitButton = contactEmailForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const contactEmail = normalizeContactEmail(contactEmailForm.elements.contact_email.value);
+    const { data, error } = await adminSupabase
+      .from("portfolio_settings")
+      .update({ contact_email: contactEmail, updated_at: new Date().toISOString() })
+      .eq("id", 1)
+      .select("contact_email")
+      .single();
+    if (error) throw error;
+    contactEmailForm.elements.contact_email.value = normalizeContactEmail(data.contact_email);
+    setContactEmailSettingsMessage(
+      "Public contact email saved. Refresh the portfolio to see the updated address.",
+      "success"
+    );
+  } catch (error) {
+    setContactEmailSettingsMessage(`Could not save the public contact email: ${error.message || error}`, "error");
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
 function renderAdsenseSites(sites) {
   adsenseSiteList.replaceChildren();
+  const { visibleSites, hasMore } = getAdsenseSitePreview(sites);
+  adsenseSiteViewAll.hidden = !hasMore;
+  adsenseSiteViewAll.textContent = `View all ${sites.length} sites`;
   if (!sites.length) {
     const empty = document.createElement("p");
     empty.className = "admin-empty-list";
@@ -221,105 +277,28 @@ function renderAdsenseSites(sites) {
     return;
   }
 
-  const statusLabels = Object.fromEntries(
-    [
-      ...ADSENSE_SITE_STATUSES,
-      { value: "not_found", label: "Not found in connected Google account" }
-    ].map(({ value, label }) => [value, label])
-  );
-  const statusIcons = {
-    ready: "check_circle",
-    getting_ready: "hourglass_top",
-    requires_review: "rate_review",
-    needs_attention: "error",
-    not_found: "help"
-  };
-  sites.forEach((site) => {
-    const item = document.createElement("article");
-    item.className = "adsense-site-item";
-
-    const header = document.createElement("div");
-    header.className = "adsense-site-header";
-    const identity = document.createElement("div");
-    identity.className = "adsense-site-identity";
-    const siteIcon = document.createElement("span");
-    siteIcon.className = "adsense-site-icon material-symbols-rounded";
-    siteIcon.setAttribute("aria-hidden", "true");
-    siteIcon.textContent = "language";
-    const heading = document.createElement("div");
-    heading.className = "adsense-site-heading";
-    const link = document.createElement("a");
-    link.className = "adsense-site-link";
-    link.href = site.website_url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = site.website_url.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const source = document.createElement("p");
-    source.textContent = site.source === "google" ? "Google AdSense site" : "Not synced with Google";
-    heading.append(link, source);
-    identity.append(siteIcon, heading);
-
-    const status = document.createElement("span");
-    status.className = "adsense-site-status";
-    const statusValue = site.source === "google" ? site.approval_status : "unsynced";
-    status.dataset.status = statusValue;
-    const statusIcon = document.createElement("span");
-    statusIcon.className = "material-symbols-rounded";
-    statusIcon.setAttribute("aria-hidden", "true");
-    statusIcon.textContent = statusIcons[statusValue] || "sync_problem";
-    const statusText = document.createElement("span");
-    statusText.textContent = site.source === "google"
-      ? statusLabels[site.approval_status] || site.approval_status
-      : "Awaiting Google sync";
-    status.append(statusIcon, statusText);
-    header.append(identity, status);
-    item.append(header);
-
-    const meta = document.createElement("p");
-    meta.className = "adsense-site-meta";
-    const metaIcon = document.createElement("span");
-    metaIcon.className = "material-symbols-rounded";
-    metaIcon.setAttribute("aria-hidden", "true");
-    metaIcon.textContent = site.source === "google" ? "sync" : "info";
-    const metaText = document.createElement("span");
-    metaText.textContent = site.source === "google"
-      ? site.last_synced_at
-        ? `Last synced ${new Date(site.last_synced_at).toLocaleString()}`
-        : "Imported from Google AdSense"
-      : "This record is excluded from the public Ready count.";
-    meta.append(metaIcon, metaText);
-    item.append(meta);
-
-    if (site.source !== "google") {
-      const actions = document.createElement("div");
-      actions.className = "adsense-site-controls";
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "admin-delete-button";
-      remove.textContent = "Delete unsynced record";
-      remove.addEventListener("click", async () => {
-        if (!window.confirm(`Remove the unsynced record for ${site.website_url}?`)) return;
-        remove.disabled = true;
-        try {
-          const { error } = await adminSupabase
-            .from("adsense_approved_sites")
-            .delete()
-            .eq("id", site.id);
-          if (error) throw error;
-          if (await loadAdsenseSites()) {
-            setAdsenseSitesMessage("Unsynced record removed.", "success");
-          }
-        } catch (error) {
-          setAdsenseSitesMessage(`Could not remove the record: ${error.message || error}`, "error");
-        } finally {
-          remove.disabled = false;
-        }
-      });
-      actions.append(remove);
-      item.append(actions);
-    }
-    adsenseSiteList.append(item);
+  visibleSites.forEach((site) => {
+    adsenseSiteList.append(createAdsenseSiteCard(site, deleteUnsyncedAdsenseSite));
   });
+}
+
+async function deleteUnsyncedAdsenseSite(site, button) {
+  if (!window.confirm(`Remove the unsynced record for ${site.website_url}?`)) return;
+  button.disabled = true;
+  try {
+    const { error } = await adminSupabase
+      .from("adsense_approved_sites")
+      .delete()
+      .eq("id", site.id);
+    if (error) throw error;
+    if (await loadAdsenseSites()) {
+      setAdsenseSitesMessage("Unsynced record removed.", "success");
+    }
+  } catch (error) {
+    setAdsenseSitesMessage(`Could not remove the record: ${error.message || error}`, "error");
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function loadAdsenseSites() {
@@ -382,11 +361,14 @@ async function loadAdsenseGoogleStatus() {
 function showAdsenseOAuthResult() {
   const url = new URL(window.location.href);
   const result = url.searchParams.get("adsense_oauth");
-  if (!result) return;
+  const openAdsenseTracker = url.searchParams.get("view") === "adsense";
+  if (!result && !openAdsenseTracker) return;
   document.querySelector("#projects-tab").click();
-  url.searchParams.delete("adsense_oauth");
+  if (result) url.searchParams.delete("adsense_oauth");
+  if (openAdsenseTracker) url.searchParams.delete("view");
   window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
   document.querySelector("#adsense-sites-title").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!result) return;
   if (result === "connected") {
     setAdsenseSitesMessage("Google AdSense connected. Use Sync now to import the current site statuses.", "success");
   } else if (result === "cancelled") {
@@ -1217,7 +1199,8 @@ async function verifyAdmin(session) {
     loadClientOrders(),
     loadAdsenseSites(),
     loadAdsenseGoogleStatus(),
-    loadAdminTestimonials()
+    loadAdminTestimonials(),
+    loadContactEmailSetting()
   ]);
   showAdsenseOAuthResult();
 }
@@ -1253,6 +1236,7 @@ refreshRequestsButton.addEventListener("click", loadContactRequests);
 refreshMeetingsButton.addEventListener("click", loadMeetingBookings);
 refreshClientOrdersButton.addEventListener("click", loadClientOrders);
 saveMeetingSettingsButton.addEventListener("click", saveMeetingSettings);
+contactEmailForm.addEventListener("submit", saveContactEmailSetting);
 
 clientOrderForm.addEventListener("submit", async (event) => {
   event.preventDefault();

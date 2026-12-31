@@ -5,6 +5,13 @@ export const ADSENSE_SITE_STATUSES = [
   { value: "needs_attention", label: "Needs attention" }
 ];
 
+export function getAdsenseSitePreview(sites) {
+  return {
+    visibleSites: sites.slice(0, 2),
+    hasMore: sites.length > 2
+  };
+}
+
 export async function getAdsenseReadySiteCount(supabase) {
   const { data, error } = await supabase.rpc("get_adsense_ready_site_count");
   if (error) throw error;

@@ -14,9 +14,10 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 8. Run `supabase/migrations/20261231123500_client_handover_feedback.sql` to enable client orders and secure, one-time feedback requests.
 9. Run `supabase/migrations/20261231124500_adsense_google_sync.sql` to enable secure Google AdSense authorization and status syncing.
 10. Run `supabase/migrations/20261231145500_adsense_google_ready_count.sql` to count only Google-synced sites whose actual status is Ready.
-11. In **Authentication → Settings**, turn off public sign-ups.
-12. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
-13. In SQL Editor, allow that account to manage projects:
+11. Run `supabase/migrations/20261231150000_public_contact_email.sql` to configure the public contact email setting.
+12. In **Authentication → Settings**, turn off public sign-ups.
+13. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
+14. In SQL Editor, allow that account to manage projects:
 
    ```sql
    insert into public.portfolio_admins (user_id)
@@ -120,6 +121,7 @@ After the secrets are saved, sign in to the admin panel, open **Clients**, and e
 - Manage portfolio entries under **Projects**. Select an image to upload it to Supabase Storage, or enter an existing image URL.
 - Add a client order under **Clients → Orders & handover**. After delivery, select **Mark handed over & send request** to record handover and email a one-time private feedback link. Clients can submit honest feedback without publishing it; only a separate permission checkbox allows it to be considered for public display. Review the saved draft under **Projects → Client feedback**. Email delivery that is uncertain is blocked from retry until Gmail Sent is checked.
 - Manage testimonials under **Projects → Client feedback**. Save feedback as a draft until the client has given permission, then confirm permission and publish it. The public portfolio shows up to the five most recently published testimonials; admins can view and edit all records.
+- Change the public contact email under **Projects → Public contact email**. This only changes the public portfolio’s direct email link and meeting-chat fallback; it does not change admin sign-in or the Gmail SMTP sender account.
 - In **Projects → Site approval tracker**, connect the Google account that owns your AdSense sites and select **Sync now** to fetch the latest status from Google. Google does not push immediate status-change notifications, so sync is on-demand. A site contributes to the public Ready count only when Google reports **Ready**. Website URLs are visible only to authorized admins; the public page receives only the aggregate count.
 
 ## 6. Deploy the portfolio and admin separately on Vercel

@@ -1056,6 +1056,17 @@ body .material-symbols-rounded {
   font-size: 15px;
 }
 
+#public-contact-email[hidden] {
+  display: none !important;
+}
+
+.contact-email-status {
+  margin: 18px 0 0;
+  color: #b9c0c4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .contact-email b {
   font-size: 24px;
   font-weight: 400;

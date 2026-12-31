@@ -1,3 +1,5 @@
+import { getPublicContactEmail } from "../lib/contact-email.js?v=20261231-1";
+
 const bookingWidget = document.querySelector("#meeting-chat-widget");
 const bookingToggle = document.querySelector("#meeting-chat-toggle");
 const bookingPanel = document.querySelector("#meeting-chat-panel");
@@ -16,6 +18,7 @@ let bookingStep = "name";
 let meetingTimezone = "Asia/Karachi";
 let conversationStarted = false;
 let bookingUnavailableMessage = "";
+let contactEmailPromise;
 
 function addBookingMessage(text, sender = "assistant") {
   const message = document.createElement("p");
@@ -32,6 +35,21 @@ function addBookingLink(text, href) {
   link.textContent = text;
   bookingLog.append(link);
   bookingLog.scrollTop = bookingLog.scrollHeight;
+}
+
+function addContactFallbackLink(text) {
+  if (!contactEmailPromise) {
+    const client = window.getPortfolioSupabaseClient?.();
+    contactEmailPromise = client
+      ? getPublicContactEmail(client)
+      : Promise.reject(new Error("The Supabase client could not load."));
+  }
+  return contactEmailPromise
+    .then((email) => addBookingLink(text, `mailto:${email}`))
+    .catch((error) => {
+      console.error("Could not load the public contact email for the booking fallback:", error);
+      addBookingMessage("Direct email is unavailable right now. Please use the contact form on the portfolio.");
+    });
 }
 
 function setBookingStep(step) {
@@ -116,11 +134,11 @@ async function submitMeetingRequest() {
     retry.textContent = "Try again";
     retry.addEventListener("click", submitMeetingRequest);
     bookingSlots.append(retry);
-    addBookingLink("Or email Haseeb", "mailto:haseebahmadkharal7@gmail.com");
+    await addContactFallbackLink("Or email Haseeb");
   }
 }
 
-function startNewConversation() {
+async function startNewConversation() {
   bookingDetails = {};
   bookingStep = "name";
   bookingLog.replaceChildren();
@@ -128,7 +146,7 @@ function startNewConversation() {
   if (bookingUnavailableMessage) {
     bookingForm.hidden = true;
     addBookingMessage(bookingUnavailableMessage);
-    addBookingLink("Email Haseeb", "mailto:haseebahmadkharal7@gmail.com");
+    await addContactFallbackLink("Email Haseeb");
     return;
   }
   bookingForm.hidden = false;

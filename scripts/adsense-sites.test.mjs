@@ -1,9 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  getAdsenseReadySiteCount
+  getAdsenseReadySiteCount,
+  getAdsenseSitePreview
 } from "../src/lib/adsense-sites.js";
 import { mapGoogleAdSenseSite } from "../supabase/functions/_shared/adsense.js";
+
+test("shows at most two sites in the tracker preview and flags when more exist", () => {
+  const sites = ["one", "two", "three"];
+  assert.deepEqual(getAdsenseSitePreview([]), { visibleSites: [], hasMore: false });
+  assert.deepEqual(getAdsenseSitePreview(sites.slice(0, 2)), {
+    visibleSites: ["one", "two"],
+    hasMore: false
+  });
+  assert.deepEqual(getAdsenseSitePreview(sites), {
+    visibleSites: ["one", "two"],
+    hasMore: true
+  });
+});
 
 test("returns only a valid non-negative integer from the public count RPC", async () => {
   assert.equal(

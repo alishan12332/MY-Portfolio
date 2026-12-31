@@ -1,5 +1,6 @@
 import { countProjectCategories } from "../lib/project-categories.js";
 import { getAdsenseReadySiteCount } from "../lib/adsense-sites.js";
+import { getPublicContactEmail } from "../lib/contact-email.js?v=20261231-1";
 
 const servicesShowreel = document.querySelector("#services-showreel");
 if (servicesShowreel && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -89,6 +90,27 @@ filterButtons.forEach((button) => {
 });
 
 updateProjectCounts();
+
+async function loadPublicContactEmail() {
+  const link = document.querySelector("#public-contact-email");
+  if (!link) return;
+
+  const status = document.querySelector("#contact-email-status");
+  try {
+    const supabase = window.getPortfolioSupabaseClient?.();
+    if (!supabase) throw new Error("The Supabase client could not load.");
+    const email = await getPublicContactEmail(supabase);
+    link.href = `mailto:${email}`;
+    link.querySelector("span").textContent = `Or email ${email}`;
+    link.hidden = false;
+    status.hidden = true;
+  } catch (error) {
+    console.error("Could not load the public contact email:", error);
+    status.textContent = "Direct email is unavailable right now. Please use the contact form.";
+  }
+}
+
+loadPublicContactEmail();
 
 let adsenseCountRequestPending = false;
 async function loadAdsenseReadySiteCount() {

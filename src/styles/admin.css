@@ -476,6 +476,38 @@
   display: none !important;
 }
 
+.contact-email-settings-panel {
+  margin-bottom: 20px;
+}
+
+.contact-email-settings-help {
+  margin: -8px 0 16px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.contact-email-settings-panel form {
+  display: grid;
+  max-width: 520px;
+  gap: 14px;
+}
+
+.contact-email-settings-status {
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.contact-email-settings-status[data-kind="error"] {
+  color: #b42318;
+}
+
+.contact-email-settings-status[data-kind="success"] {
+  color: #137547;
+}
+
 @media (max-width: 850px) {
   .admin-columns {
     grid-template-columns: 1fr;
@@ -837,6 +869,13 @@
   color: #137547;
 }
 
+.adsense-sites-total {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .adsense-site-list {
   display: grid;
   gap: 10px;
@@ -961,6 +1000,29 @@
 
 .adsense-site-meta .material-symbols-rounded {
   font-size: 15px;
+}
+
+.adsense-site-view-all {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 0 13px;
+  border: 1px solid #d5e2f4;
+  border-radius: 9px;
+  color: #1d4ed8;
+  background: #f7faff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.adsense-site-view-all:hover {
+  border-color: #b7ccef;
+  background: #eef4ff;
 }
 
 .adsense-site-controls {

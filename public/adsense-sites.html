@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>All AdSense Sites | HaseebTech Admin</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../src/styles/styles.css?v=20261231-4" />
+  <link rel="stylesheet" href="../src/styles/admin.css?v=20261231-6" />
+</head>
+
+<body class="admin-page">
+  <header class="admin-header">
+    <a class="admin-brand" href="admin.html?view=adsense"><span aria-hidden="true">✦</span> HaseebTech <small>Admin workspace</small></a>
+    <a class="admin-back-link" href="admin.html?view=adsense">Back to AdSense tracker <span
+        class="material-symbols-rounded" aria-hidden="true">arrow_back</span></a>
+  </header>
+
+  <main class="admin-shell">
+    <div class="admin-heading">
+      <p class="eyebrow">GOOGLE ADSENSE / SITES</p>
+      <h1>All tracked sites</h1>
+      <p>Current approval statuses synced from your connected Google AdSense account.</p>
+    </div>
+
+    <section class="admin-panel adsense-sites-panel" aria-labelledby="adsense-all-sites-title">
+      <div class="admin-panel-heading">
+        <div>
+          <p class="eyebrow">Site inventory</p>
+          <h2 id="adsense-all-sites-title">AdSense sites</h2>
+        </div>
+        <div class="adsense-admin-toolbar">
+          <div class="adsense-admin-count">Public Ready count <strong id="admin-adsense-ready-count">—</strong></div>
+          <div class="adsense-google-actions">
+            <span id="adsense-google-connection" role="status">Checking Google connection...</span>
+            <a class="admin-secondary-button" id="adsense-connect-link" href="admin.html?view=adsense" hidden>Connect Google AdSense</a>
+            <button class="admin-primary-button" id="adsense-sync-button" type="button" disabled>Sync now</button>
+          </div>
+        </div>
+      </div>
+      <p class="adsense-sites-message" id="adsense-sites-message" role="status" aria-live="polite">Loading sites...</p>
+      <p class="adsense-sites-total" id="adsense-sites-total"></p>
+      <div class="adsense-site-list" id="adsense-site-list"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../src/lib/supabase.js?v=20261230-8"></script>
+  <script type="module" src="../src/admin/adsense-sites-page.js?v=20261231-1"></script>
+</body>
+
+</html>

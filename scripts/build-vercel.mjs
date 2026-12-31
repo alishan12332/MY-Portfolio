@@ -78,6 +78,7 @@ if (target === "portfolio") {
     ["src/components/navigation.js", "src/components/navigation.js"],
     ["src/lib/project-categories.js", "src/lib/project-categories.js"],
     ["src/lib/adsense-sites.js", "src/lib/adsense-sites.js"],
+    ["src/lib/contact-email.js", "src/lib/contact-email.js"],
     ["public/assets/videos/devices.mp4", "assets/videos/devices.mp4"],
     ["public/assets/videos/mobile-shopping.mp4", "assets/videos/mobile-shopping.mp4"],
     ["public/assets/videos/tablet-browsing.mp4", "assets/videos/tablet-browsing.mp4"],
@@ -89,7 +90,10 @@ if (target === "portfolio") {
   for (const [source, destination] of [
     ["src/styles/admin.css", "src/styles/admin.css"],
     ["src/admin/admin.js", "src/admin/admin.js"],
+    ["src/admin/adsense-site-cards.js", "src/admin/adsense-site-cards.js"],
+    ["src/admin/adsense-sites-page.js", "src/admin/adsense-sites-page.js"],
     ["src/lib/adsense-sites.js", "src/lib/adsense-sites.js"],
+    ["src/lib/contact-email.js", "src/lib/contact-email.js"],
     ["src/lib/meeting-metrics.js", "src/lib/meeting-metrics.js"],
     ["src/styles/styles.css", "src/styles/styles.css"],
     ["supabase/SETUP.md", "supabase/SETUP.md"],
@@ -97,22 +101,25 @@ if (target === "portfolio") {
     copyFile(source, destination);
   }
   copyFile("public/admin.html", "index.html");
+  copyFile("public/admin.html", "admin.html");
+  copyFile("public/adsense-sites.html", "adsense-sites.html");
 
   const indexPath = path.join(outputDirectory, "index.html");
   const indexHtml = readFileSync(indexPath, "utf8");
   if (!indexHtml.includes('href="index.html"')) {
     throw new Error("Could not find the admin links to update.");
   }
-  const updatedIndex = indexHtml
-    .replaceAll("../src/assets/projects/", "assets/")
-    .replaceAll("../src/assets/profile/", "assets/profile/")
-    .replaceAll("../src/", "src/")
-    .replaceAll("../supabase/", "supabase/")
-    .replace(
-      /href="index\.html"/g,
-      `href="${siteUrls.portfolio}/"`,
-    );
-  writeFileSync(indexPath, updatedIndex);
+  for (const file of ["index.html", "admin.html", "adsense-sites.html"]) {
+    const pagePath = path.join(outputDirectory, file);
+    const html = readFileSync(pagePath, "utf8");
+    const updatedHtml = html
+      .replaceAll("../src/assets/projects/", "assets/")
+      .replaceAll("../src/assets/profile/", "assets/profile/")
+      .replaceAll("../src/", "src/")
+      .replaceAll("../supabase/", "supabase/")
+      .replace(/href="index\.html"/g, `href="${siteUrls.portfolio}/"`);
+    writeFileSync(pagePath, updatedHtml);
+  }
 }
 
 if (target === "portfolio") {
