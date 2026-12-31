@@ -75,6 +75,7 @@ if (target === "portfolio") {
     ["src/sections/booking-chat.js", "src/sections/booking-chat.js"],
     ["src/components/navigation.js", "src/components/navigation.js"],
     ["src/lib/project-categories.js", "src/lib/project-categories.js"],
+    ["src/lib/adsense-sites.js", "src/lib/adsense-sites.js"],
   ]) {
     copyFile(source, destination);
   }
@@ -82,6 +83,7 @@ if (target === "portfolio") {
   for (const [source, destination] of [
     ["src/styles/admin.css", "src/styles/admin.css"],
     ["src/admin/admin.js", "src/admin/admin.js"],
+    ["src/lib/adsense-sites.js", "src/lib/adsense-sites.js"],
     ["src/lib/meeting-metrics.js", "src/lib/meeting-metrics.js"],
     ["src/styles/styles.css", "src/styles/styles.css"],
     ["supabase/SETUP.md", "supabase/SETUP.md"],

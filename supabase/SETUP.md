@@ -9,9 +9,10 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 3. Run `supabase/migrations/20261230160100_contact_requests.sql` to create the private contact-request table and its row-level security policies. Re-run it after updating the project to add the contact-email delivery status fields and grant the Edge Function service role access to update delivery state and delete replied requests.
 4. Run `supabase/migrations/20261230160200_meeting_bookings.sql` to create the meeting schedule and private client-booking tables.
 5. Run `supabase/migrations/20261231120000_project_adsense_category.sql` to enable AdSense readiness as a project category on existing databases.
-6. In **Authentication → Settings**, turn off public sign-ups.
-7. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
-8. In SQL Editor, allow that account to manage projects:
+6. Run `supabase/migrations/20261231121500_adsense_approved_sites.sql` to enable the private AdSense site tracker and its public aggregate count.
+7. In **Authentication → Settings**, turn off public sign-ups.
+8. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
+9. In SQL Editor, allow that account to manage projects:
 
    ```sql
    insert into public.portfolio_admins (user_id)
@@ -91,6 +92,7 @@ After the secrets are saved, sign in to the admin panel, open **Clients**, and e
 - Review incoming inquiries and meeting requests in **Clients**. Confirm a pending inquiry to email the requester the WhatsApp number and link; retry requests marked failed. Replied inquiries can be deleted from the admin list. If delivery is uncertain, check Gmail Sent before taking action, because automatic retry is blocked to prevent duplicates.
 - Confirm or decline a pending meeting. Confirming creates the calendar event and Meet link, then emails the client; resend failed confirmation emails from the meeting card.
 - Manage portfolio entries under **Projects**. Select an image to upload it to Supabase Storage, or enter an existing image URL.
+- In **Projects → Site approval tracker**, add each website and select the exact status shown in your AdSense Sites page. Confirm the “Ready” status and record the date you checked it before a site contributes to the public Ready count. Google does not update this tracker automatically; recheck and update statuses in AdSense. Website URLs are visible only to authorized admins; the public page receives only the aggregate count.
 
 ## 6. Deploy the portfolio and admin separately on Vercel
 

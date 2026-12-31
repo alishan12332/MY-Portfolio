@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../src/styles/styles.css?v=20261230-11" />
-  <link rel="stylesheet" href="../src/styles/admin.css?v=20261230-5" />
+  <link rel="stylesheet" href="../src/styles/styles.css?v=20261231-2" />
+  <link rel="stylesheet" href="../src/styles/admin.css?v=20261231-1" />
 </head>
 
 <body class="admin-page">
@@ -256,6 +256,45 @@
           <div class="admin-project-list" id="admin-project-list"></div>
         </section>
       </div>
+      <section class="admin-panel adsense-sites-panel" aria-labelledby="adsense-sites-title">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="eyebrow">Google AdSense</p>
+            <h2 id="adsense-sites-title">Site approval tracker</h2>
+          </div>
+          <div class="adsense-admin-count">Public Ready count <strong id="admin-adsense-ready-count">—</strong></div>
+        </div>
+        <p class="adsense-sites-help">Only sites whose AdSense Sites status is verified as “Ready” are included in the public count. Update the status when it changes in AdSense.</p>
+        <form class="adsense-site-form" id="adsense-site-form">
+          <label>
+            Website URL
+            <input type="url" name="website_url" placeholder="https://example.com" required />
+          </label>
+          <div class="admin-field-row">
+            <label>
+              Current AdSense status
+              <select name="approval_status" id="adsense-site-status" required>
+                <option value="">Select status</option>
+                <option value="ready">Ready to show ads</option>
+                <option value="getting_ready">Getting ready</option>
+                <option value="requires_review">Requires review</option>
+                <option value="needs_attention">Needs attention</option>
+              </select>
+            </label>
+            <label>
+              Last checked date
+              <input type="date" name="verified_at" id="adsense-site-verified-at" />
+            </label>
+          </div>
+          <label class="admin-checkbox adsense-site-verification">
+            <input type="checkbox" name="verified_ready" id="adsense-site-verified-check" disabled />
+            I checked this site in AdSense and confirmed it is “Ready”.
+          </label>
+          <button class="admin-primary-button" type="submit">Add website</button>
+        </form>
+        <p class="adsense-sites-message" id="adsense-sites-message" role="status" aria-live="polite"></p>
+        <div class="adsense-site-list" id="adsense-site-list"></div>
+      </section>
       </section>
     </section>
 
@@ -279,7 +318,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../src/lib/supabase.js?v=20261230-8"></script>
-  <script type="module" src="../src/admin/admin.js?v=20261230-11"></script>
+  <script type="module" src="../src/admin/admin.js?v=20261231-1"></script>
 </body>
 
 </html>

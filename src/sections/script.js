@@ -1,4 +1,5 @@
 import { countProjectCategories } from "../lib/project-categories.js";
+import { getAdsenseReadySiteCount } from "../lib/adsense-sites.js";
 
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
@@ -55,6 +56,29 @@ filterButtons.forEach((button) => {
 });
 
 updateProjectCounts();
+
+async function loadAdsenseReadySiteCount() {
+  const countElement = document.querySelector("#adsense-ready-site-count");
+  const message = document.querySelector("#adsense-approval-message");
+  if (!countElement || !message) return;
+
+  try {
+    if (!window.PORTFOLIO_SUPABASE_CONFIG?.url || !window.PORTFOLIO_SUPABASE_CONFIG?.anonKey) {
+      throw new Error("The public count needs a Supabase connection.");
+    }
+    const supabase = window.getPortfolioSupabaseClient?.();
+    if (!supabase) throw new Error("The Supabase client could not load.");
+    const count = await getAdsenseReadySiteCount(supabase);
+    countElement.textContent = String(count);
+    message.hidden = true;
+  } catch (error) {
+    countElement.textContent = "—";
+    message.textContent = `AdSense site count unavailable: ${error.message || error}`;
+    message.hidden = false;
+  }
+}
+
+loadAdsenseReadySiteCount();
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({

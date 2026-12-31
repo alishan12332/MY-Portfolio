@@ -765,6 +765,144 @@
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
+.adsense-sites-help {
+  margin: -8px 0 20px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.adsense-admin-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.adsense-admin-count strong {
+  display: grid;
+  min-width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #dce8f8;
+  border-radius: 9px;
+  color: #1d4ed8;
+  background: #f3f7ff;
+  font-size: 15px;
+}
+
+.adsense-site-form {
+  display: grid;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fbfcfe;
+}
+
+.adsense-site-form > .admin-primary-button {
+  justify-self: start;
+}
+
+.adsense-site-verification {
+  color: #526176;
+  font-size: 11px;
+}
+
+.adsense-sites-message {
+  margin: 12px 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.adsense-sites-message[data-kind="error"] {
+  color: #b42318;
+}
+
+.adsense-sites-message[data-kind="success"] {
+  color: #137547;
+}
+
+.adsense-site-list {
+  display: grid;
+  gap: 10px;
+}
+
+.adsense-site-item {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.adsense-site-heading a {
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.adsense-site-heading p {
+  margin: 4px 0 0;
+  color: #778499;
+  font-size: 11px;
+}
+
+.adsense-site-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+
+.adsense-site-controls > label:not(.admin-checkbox) {
+  display: grid;
+  gap: 6px;
+  color: #526176;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.adsense-site-controls .admin-checkbox {
+  grid-column: 1 / -1;
+}
+
+.adsense-site-controls .admin-delete-button {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #f1d2d0;
+  border-radius: 8px;
+  color: #b42318;
+  background: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.adsense-site-controls button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+@media (max-width: 620px) {
+  .adsense-sites-panel .admin-panel-heading {
+    align-items: flex-start;
+  }
+
+  .adsense-site-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .adsense-site-controls .admin-checkbox {
+    grid-column: auto;
+  }
+}
+
 .admin-project-item:hover,
 .admin-request-item:hover {
   border-color: #cbdcf5;
