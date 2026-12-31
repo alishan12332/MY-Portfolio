@@ -340,8 +340,10 @@ function showAdsenseOAuthResult() {
   const url = new URL(window.location.href);
   const result = url.searchParams.get("adsense_oauth");
   if (!result) return;
+  document.querySelector("#projects-tab").click();
   url.searchParams.delete("adsense_oauth");
   window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  document.querySelector("#adsense-sites-title").scrollIntoView({ behavior: "smooth", block: "start" });
   if (result === "connected") {
     setAdsenseSitesMessage("Google AdSense connected. Use Sync now to import the current site statuses.", "success");
   } else if (result === "cancelled") {
