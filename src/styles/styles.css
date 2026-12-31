@@ -3963,20 +3963,6 @@ body.feedback-page {
   max-width: 720px;
 }
 
-.services-hero-credit {
-  position: absolute;
-  z-index: 2;
-  right: 6%;
-  bottom: 18px;
-  margin: 0;
-  color: #475569;
-  font-size: 11px;
-}
-
-.services-hero-credit a {
-  color: #1d4ed8;
-}
-
 .services-hero .eyebrow,
 .services-section-heading .eyebrow,
 .services-cta .eyebrow {
@@ -4164,13 +4150,6 @@ body.feedback-page {
     background:
       linear-gradient(90deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.78)),
       linear-gradient(0deg, rgba(248, 251, 255, 0.7), transparent 70%);
-  }
-
-  .services-hero-credit {
-    right: 6%;
-    bottom: 16px;
-    left: 6%;
-    line-height: 1.5;
   }
 
   .services-hero h1 {
