@@ -11,9 +11,11 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 5. Run `supabase/migrations/20261231120000_project_adsense_category.sql` to enable AdSense readiness as a project category on existing databases.
 6. Run `supabase/migrations/20261231121500_adsense_approved_sites.sql` to enable the private AdSense site tracker and its public aggregate count.
 7. Run `supabase/migrations/20261231122500_client_testimonials.sql` to enable admin-managed client testimonials.
-8. In **Authentication → Settings**, turn off public sign-ups.
-9. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
-10. In SQL Editor, allow that account to manage projects:
+8. Run `supabase/migrations/20261231123500_client_handover_feedback.sql` to enable client orders and secure, one-time feedback requests.
+9. Run `supabase/migrations/20261231124500_adsense_google_sync.sql` to enable secure Google AdSense authorization and status syncing.
+10. In **Authentication → Settings**, turn off public sign-ups.
+11. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
+12. In SQL Editor, allow that account to manage projects:
 
    ```sql
    insert into public.portfolio_admins (user_id)
@@ -54,6 +56,19 @@ The portfolio has a guided booking chat. When enabled, it proposes the next free
 2. Create a JSON key for the service account. Keep the key private; do not commit it or paste it into the website.
 3. Share the calendar you want to use with the service account email and grant permission to make changes to events and create Google Meet links. Copy the calendar ID from Google Calendar settings.
 
+### Google AdSense status sync
+
+1. In Google Cloud Console, enable the **AdSense Management API**.
+2. Create an OAuth client with application type **Web application**. Add this exact redirect URI, replacing `YOUR_PROJECT_REF` with the Supabase project reference:
+   `https://YOUR_PROJECT_REF.supabase.co/functions/v1/adsense-oauth-callback`
+3. Configure the OAuth consent screen and add the Google account that owns the AdSense sites as an authorized test user if the app is still in testing.
+4. Add the OAuth client ID and secret to Supabase Edge Function secrets as `GOOGLE_ADSENSE_CLIENT_ID` and `GOOGLE_ADSENSE_CLIENT_SECRET`.
+5. In the admin dashboard, open **Projects → Site approval tracker**, choose **Connect Google AdSense**, and grant read-only AdSense access. Then choose **Sync now** to import the statuses from every AdSense account available to that Google user.
+
+The Google refresh token is stored only in a service-role-protected Supabase table; it is never sent to the browser. A successful sync updates the existing tracker and the public Ready count. Sites no longer returned by Google are marked **Not found** and excluded from the count. The portfolio refreshes the aggregate count when opened, when brought back into view, and every minute while visible. Manually entered tracker records remain supported.
+
+If the OAuth consent screen is left in Google’s testing mode, Google may expire refresh tokens after seven days. Publish/configure the consent screen according to Google’s requirements for a persistent connection.
+
 ### Gmail SMTP
 
 The Edge Functions send email through Gmail SMTP using Nodemailer over TLS on port 465. Enable 2-Step Verification on the Gmail account, then create a Google App Password. Use the App Password, not the account password. Supabase blocks outbound SMTP ports 25 and 587.
@@ -67,12 +82,20 @@ supabase link --project-ref YOUR_PROJECT_REF
 supabase functions deploy meeting-book
 supabase functions deploy meeting-confirm
 supabase functions deploy contact-confirm
+supabase functions deploy feedback-request
+supabase functions deploy feedback-submit
+supabase functions deploy adsense-oauth-start
+supabase functions deploy adsense-oauth-callback
+supabase functions deploy adsense-google-status
+supabase functions deploy adsense-sync
 ```
 
 In **Supabase Dashboard → Edge Functions → Secrets**, add these values. The Supabase URL and service-role key are provided to Edge Functions by Supabase; do not add either to browser code.
 
 | Secret | Value |
 | --- | --- |
+| `GOOGLE_ADSENSE_CLIENT_ID` | OAuth client ID for the AdSense Management API |
+| `GOOGLE_ADSENSE_CLIENT_SECRET` | OAuth client secret; keep it in Supabase Edge Function secrets only |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Service account email from Google Cloud |
 | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the service account JSON |
 | `GOOGLE_CALENDAR_ID` | Calendar ID to check and add events to |
@@ -81,6 +104,7 @@ In **Supabase Dashboard → Edge Functions → Secrets**, add these values. The 
 | `WHATSAPP_NUMBER` | International WhatsApp number using digits only, including country code; keep it in Edge Function secrets |
 | `ADMIN_NOTIFICATION_EMAIL` | `haseebahmadkharal7@gmail.com` |
 | `ADMIN_SITE_URL` | Exact URL of the separate admin Vercel project |
+| `PORTFOLIO_SITE_URL` | Exact HTTPS URL of the portfolio; used to build private feedback links |
 | `ALLOWED_ORIGINS` | Comma-separated portfolio and admin URLs, for example `https://your-portfolio.vercel.app,https://your-admin.vercel.app`; for local admin testing, also allow `http://127.0.0.1:8765` |
 
 Remove any obsolete email-provider secrets from Supabase Edge Function secrets. Keep the Gmail credentials only in Edge Function secrets, never in browser code.
@@ -93,8 +117,9 @@ After the secrets are saved, sign in to the admin panel, open **Clients**, and e
 - Review incoming inquiries and meeting requests in **Clients**. Confirm a pending inquiry to email the requester the WhatsApp number and link; retry requests marked failed. Replied inquiries can be deleted from the admin list. If delivery is uncertain, check Gmail Sent before taking action, because automatic retry is blocked to prevent duplicates.
 - Confirm or decline a pending meeting. Confirming creates the calendar event and Meet link, then emails the client; resend failed confirmation emails from the meeting card.
 - Manage portfolio entries under **Projects**. Select an image to upload it to Supabase Storage, or enter an existing image URL.
+- Add a client order under **Clients → Orders & handover**. After delivery, select **Mark handed over & send request** to record handover and email a one-time private feedback link. Clients can submit honest feedback without publishing it; only a separate permission checkbox allows it to be considered for public display. Review the saved draft under **Projects → Client feedback**. Email delivery that is uncertain is blocked from retry until Gmail Sent is checked.
 - Manage testimonials under **Projects → Client feedback**. Save feedback as a draft until the client has given permission, then confirm permission and publish it. The public portfolio shows up to the five most recently published testimonials; admins can view and edit all records.
-- In **Projects → Site approval tracker**, add each website and select the exact status shown in your AdSense Sites page. Confirm the “Ready” status and record the date you checked it before a site contributes to the public Ready count. Google does not update this tracker automatically; recheck and update statuses in AdSense. Website URLs are visible only to authorized admins; the public page receives only the aggregate count.
+- In **Projects → Site approval tracker**, connect the Google account that owns your AdSense sites and select **Sync now** to fetch the latest status from Google. Google does not push immediate status-change notifications, so sync is on-demand. A site contributes to the public Ready count only when Google reports **Ready**. Manual entries are still supported. Website URLs are visible only to authorized admins; the public page receives only the aggregate count.
 
 ## 6. Deploy the portfolio and admin separately on Vercel
 

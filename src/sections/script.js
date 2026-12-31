@@ -57,11 +57,13 @@ filterButtons.forEach((button) => {
 
 updateProjectCounts();
 
+let adsenseCountRequestPending = false;
 async function loadAdsenseReadySiteCount() {
   const countElement = document.querySelector("#adsense-ready-site-count");
   const message = document.querySelector("#adsense-approval-message");
-  if (!countElement || !message) return;
+  if (!countElement || !message || adsenseCountRequestPending) return;
 
+  adsenseCountRequestPending = true;
   try {
     if (!window.PORTFOLIO_SUPABASE_CONFIG?.url || !window.PORTFOLIO_SUPABASE_CONFIG?.anonKey) {
       throw new Error("The public count needs a Supabase connection.");
@@ -75,10 +77,18 @@ async function loadAdsenseReadySiteCount() {
     countElement.textContent = "—";
     message.textContent = `AdSense site count unavailable: ${error.message || error}`;
     message.hidden = false;
+  } finally {
+    adsenseCountRequestPending = false;
   }
 }
 
 loadAdsenseReadySiteCount();
+window.setInterval(() => {
+  if (document.visibilityState === "visible") loadAdsenseReadySiteCount();
+}, 60_000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") loadAdsenseReadySiteCount();
+});
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({

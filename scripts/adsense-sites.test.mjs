@@ -4,6 +4,7 @@ import {
   getAdsenseReadySiteCount,
   normalizeAdsenseSiteUrl
 } from "../src/lib/adsense-sites.js";
+import { mapGoogleAdSenseSite } from "../supabase/functions/_shared/adsense.js";
 
 test("normalizes site URLs to their origin", () => {
   assert.equal(
@@ -30,5 +31,47 @@ test("returns only a valid non-negative integer from the public count RPC", asyn
   await assert.rejects(
     getAdsenseReadySiteCount({ rpc: async () => ({ data: null, error: new Error("RPC failed") }) }),
     /RPC failed/
+  );
+});
+
+test("maps AdSense API states into the tracker statuses", () => {
+  const states = {
+    READY: "ready",
+    GETTING_READY: "getting_ready",
+    REQUIRES_REVIEW: "requires_review",
+    NEEDS_ATTENTION: "needs_attention"
+  };
+  for (const [state, approvalStatus] of Object.entries(states)) {
+    assert.deepEqual(
+      mapGoogleAdSenseSite({
+        name: "accounts/pub-123/sites/example.com",
+        domain: "example.com",
+        state
+      }),
+      {
+        website_url: "https://example.com",
+        approval_status: approvalStatus,
+        google_site_name: "accounts/pub-123/sites/example.com"
+      }
+    );
+  }
+});
+
+test("rejects unknown AdSense states and invalid API domains", () => {
+  assert.throws(
+    () => mapGoogleAdSenseSite({
+      name: "accounts/pub-123/sites/example.com",
+      domain: "example.com",
+      state: "STATE_UNSPECIFIED"
+    }),
+    /unsupported AdSense site state/
+  );
+  assert.throws(
+    () => mapGoogleAdSenseSite({
+      name: "accounts/pub-123/sites/example.com",
+      domain: "example.com/path",
+      state: "READY"
+    }),
+    /invalid AdSense site domain/
   );
 });

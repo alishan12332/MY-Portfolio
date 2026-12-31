@@ -108,6 +108,36 @@
           </div>
         </div>
 
+        <section class="admin-panel client-orders-panel" aria-labelledby="client-orders-title">
+          <div class="admin-panel-heading">
+            <div>
+              <p class="eyebrow">Project delivery</p>
+              <h2 id="client-orders-title">Orders &amp; handover</h2>
+            </div>
+            <button class="admin-text-button" id="refresh-client-orders" type="button">Refresh</button>
+          </div>
+          <p class="client-orders-help">Record a client project here. After you hand it over, send a private feedback request. Handover and support are never blocked if the client doesn’t respond.</p>
+          <form class="client-order-form" id="client-order-form">
+            <div class="admin-field-row">
+              <label>
+                Client name
+                <input type="text" name="client_name" maxlength="100" required />
+              </label>
+              <label>
+                Client email
+                <input type="email" name="client_email" maxlength="254" required />
+              </label>
+            </div>
+            <label>
+              Project / order
+              <input type="text" name="project_name" maxlength="120" required placeholder="Website redesign, mobile app..." />
+            </label>
+            <button class="admin-primary-button" type="submit">Add client order</button>
+          </form>
+          <p class="client-orders-message" id="client-orders-message" role="status" aria-live="polite"></p>
+          <div class="client-order-list" id="client-order-list"></div>
+        </section>
+
         <section class="admin-panel meeting-settings-panel" aria-labelledby="meeting-settings-title">
           <div class="admin-panel-heading">
             <div>
@@ -262,9 +292,16 @@
             <p class="eyebrow">Google AdSense</p>
             <h2 id="adsense-sites-title">Site approval tracker</h2>
           </div>
-          <div class="adsense-admin-count">Public Ready count <strong id="admin-adsense-ready-count">—</strong></div>
+          <div class="adsense-admin-toolbar">
+            <div class="adsense-admin-count">Public Ready count <strong id="admin-adsense-ready-count">—</strong></div>
+            <div class="adsense-google-actions">
+              <span id="adsense-google-connection" role="status">Google account not connected</span>
+              <button class="admin-secondary-button" id="connect-adsense-google" type="button">Connect Google AdSense</button>
+              <button class="admin-primary-button" id="sync-adsense-google" type="button" disabled>Sync now</button>
+            </div>
+          </div>
         </div>
-        <p class="adsense-sites-help">Only sites whose AdSense Sites status is verified as “Ready” are included in the public count. Update the status when it changes in AdSense.</p>
+        <p class="adsense-sites-help">Connect the Google account that owns your AdSense sites, then use “Sync now” to import the current Google statuses. The public Ready count updates after a successful sync. Manually entered sites remain available below.</p>
         <form class="adsense-site-form" id="adsense-site-form">
           <label>
             Website URL

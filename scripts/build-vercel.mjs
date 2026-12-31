@@ -70,8 +70,10 @@ if (target === "portfolio") {
   for (const [source, destination] of [
     ["public/index.html", "index.html"],
     ["public/services.html", "services.html"],
+    ["public/feedback.html", "feedback.html"],
     ["src/styles/styles.css", "src/styles/styles.css"],
     ["src/sections/script.js", "src/sections/script.js"],
+    ["src/sections/feedback.js", "src/sections/feedback.js"],
     ["src/sections/booking-chat.js", "src/sections/booking-chat.js"],
     ["src/components/navigation.js", "src/components/navigation.js"],
     ["src/lib/project-categories.js", "src/lib/project-categories.js"],
@@ -110,7 +112,7 @@ if (target === "portfolio") {
 }
 
 if (target === "portfolio") {
-  for (const file of ["index.html", "services.html"]) {
+  for (const file of ["index.html", "services.html", "feedback.html"]) {
     const pagePath = path.join(outputDirectory, file);
     const html = readFileSync(pagePath, "utf8");
     const updatedHtml = html

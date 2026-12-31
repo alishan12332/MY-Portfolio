@@ -25,6 +25,9 @@ const adsenseSiteVerifiedCheck = document.querySelector("#adsense-site-verified-
 const adsenseSiteList = document.querySelector("#adsense-site-list");
 const adsenseSitesMessage = document.querySelector("#adsense-sites-message");
 const adminAdsenseReadyCount = document.querySelector("#admin-adsense-ready-count");
+const adsenseGoogleConnection = document.querySelector("#adsense-google-connection");
+const connectAdsenseGoogleButton = document.querySelector("#connect-adsense-google");
+const syncAdsenseGoogleButton = document.querySelector("#sync-adsense-google");
 const testimonialForm = document.querySelector("#testimonial-admin-form");
 const testimonialList = document.querySelector("#testimonial-admin-list");
 const testimonialMessage = document.querySelector("#testimonial-admin-message");
@@ -39,6 +42,10 @@ const emailSentToastClose = document.querySelector("#email-sent-toast-close");
 const clientContactCount = document.querySelector("#clients-contact-count");
 const clientPendingReviewsCount = document.querySelector("#clients-pending-reviews-count");
 const clientScheduledMeetingsCount = document.querySelector("#clients-scheduled-meetings-count");
+const clientOrderForm = document.querySelector("#client-order-form");
+const clientOrderList = document.querySelector("#client-order-list");
+const clientOrdersMessage = document.querySelector("#client-orders-message");
+const refreshClientOrdersButton = document.querySelector("#refresh-client-orders");
 const meetingSettingsToggle = document.querySelector("#meeting-auto-scheduling");
 const meetingSettingsStatus = document.querySelector("#meeting-settings-status");
 const meetingScheduleSummary = document.querySelector("#meeting-schedule-summary");
@@ -50,7 +57,9 @@ let adminSupabase;
 let savedProjects = [];
 let contactRequests = [];
 let meetingBookings = [];
+let clientOrders = [];
 let adsenseSites = [];
+let adsenseGoogleConnected = false;
 let clientTestimonials = [];
 let emailSentToastTimer;
 
@@ -232,7 +241,10 @@ function renderAdsenseSites(sites) {
   }
 
   const statusLabels = Object.fromEntries(
-    ADSENSE_SITE_STATUSES.map(({ value, label }) => [value, label])
+    [
+      ...ADSENSE_SITE_STATUSES,
+      { value: "not_found", label: "Not found in connected Google account" }
+    ].map(({ value, label }) => [value, label])
   );
   sites.forEach((site) => {
     const item = document.createElement("article");
@@ -246,10 +258,22 @@ function renderAdsenseSites(sites) {
     link.rel = "noopener noreferrer";
     link.textContent = site.website_url;
     const details = document.createElement("p");
-    details.textContent = `${statusLabels[site.approval_status] || site.approval_status}${
+    details.textContent = `${site.source === "google" ? "Google AdSense · " : ""}${
+      statusLabels[site.approval_status] || site.approval_status
+    }${
       site.verified_at ? ` · Last checked ${new Date(`${site.verified_at}T00:00:00`).toLocaleDateString()}` : ""
+    }${
+      site.source === "google" && site.last_synced_at
+        ? ` · Synced ${new Date(site.last_synced_at).toLocaleString()}`
+        : ""
     }`;
     heading.append(link, details);
+
+    if (site.source === "google") {
+      item.append(heading);
+      adsenseSiteList.append(item);
+      return;
+    }
 
     const controls = document.createElement("div");
     controls.className = "adsense-site-controls";
@@ -349,7 +373,7 @@ async function loadAdsenseSites() {
   try {
     const { data, error } = await adminSupabase
       .from("adsense_approved_sites")
-      .select("id, website_url, approval_status, verified_at")
+      .select("id, website_url, approval_status, verified_at, source, google_site_name, last_synced_at")
       .order("created_at", { ascending: false });
     if (error) throw error;
 
@@ -362,10 +386,100 @@ async function loadAdsenseSites() {
   } catch (error) {
     adsenseSiteList.replaceChildren();
     setAdsenseSitesMessage(
-      `Could not load AdSense sites. Run supabase/migrations/20261231121500_adsense_approved_sites.sql. Details: ${error.message || error}`,
+      `Could not load AdSense sites. Run the AdSense site tracker migrations in supabase/SETUP.md. Details: ${error.message || error}`,
       "error"
     );
     return false;
+  }
+}
+
+async function loadAdsenseGoogleStatus() {
+  adsenseGoogleConnection.textContent = "Checking Google connection...";
+  syncAdsenseGoogleButton.disabled = true;
+  try {
+    const { data, error } = await adminSupabase.functions.invoke("adsense-google-status", {
+      body: {}
+    });
+    if (error) throw new Error(await getFunctionErrorMessage(error, "Could not check the Google connection."));
+
+    adsenseGoogleConnected = data?.connected === true;
+    if (!adsenseGoogleConnected) {
+      adsenseGoogleConnection.textContent = "Google account not connected";
+      connectAdsenseGoogleButton.textContent = "Connect Google AdSense";
+      return true;
+    }
+
+    const lastSync = data.last_synced_at
+      ? ` · Last sync ${new Date(data.last_synced_at).toLocaleString()}`
+      : "";
+    adsenseGoogleConnection.textContent = `Connected: ${data.connected_email}${lastSync}`;
+    connectAdsenseGoogleButton.textContent = "Reconnect Google account";
+    syncAdsenseGoogleButton.disabled = false;
+    return true;
+  } catch (error) {
+    adsenseGoogleConnected = false;
+    adsenseGoogleConnection.textContent = `Connection status unavailable: ${error.message || error}`;
+    connectAdsenseGoogleButton.textContent = "Connect Google AdSense";
+    return false;
+  }
+}
+
+function showAdsenseOAuthResult() {
+  const url = new URL(window.location.href);
+  const result = url.searchParams.get("adsense_oauth");
+  if (!result) return;
+  url.searchParams.delete("adsense_oauth");
+  window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  if (result === "connected") {
+    setAdsenseSitesMessage("Google AdSense connected. Use Sync now to import the current site statuses.", "success");
+  } else if (result === "cancelled") {
+    setAdsenseSitesMessage("Google account connection was cancelled.", "error");
+  } else {
+    setAdsenseSitesMessage("Google account connection failed. Check OAuth setup and try again.", "error");
+  }
+}
+
+async function connectAdsenseGoogle() {
+  connectAdsenseGoogleButton.disabled = true;
+  setAdsenseSitesMessage("Starting secure Google authorization...");
+  try {
+    const { data, error } = await adminSupabase.functions.invoke("adsense-oauth-start", {
+      body: {}
+    });
+    if (error) throw new Error(await getFunctionErrorMessage(error, "Could not start Google authorization."));
+    if (!data?.authorization_url) throw new Error("Google did not return an authorization URL.");
+    window.location.assign(data.authorization_url);
+  } catch (error) {
+    setAdsenseSitesMessage(`Could not connect Google AdSense: ${error.message || error}`, "error");
+    connectAdsenseGoogleButton.disabled = false;
+  }
+}
+
+async function syncAdsenseGoogle() {
+  if (!adsenseGoogleConnected) {
+    setAdsenseSitesMessage("Connect a Google AdSense account before syncing.", "error");
+    return;
+  }
+  syncAdsenseGoogleButton.disabled = true;
+  setAdsenseSitesMessage("Reading site statuses from Google AdSense...");
+  try {
+    const { data, error } = await adminSupabase.functions.invoke("adsense-sync", {
+      body: {}
+    });
+    if (error) throw new Error(await getFunctionErrorMessage(error, "Could not sync AdSense sites."));
+    if (!Number.isSafeInteger(Number(data?.synced_count)) || Number(data.synced_count) < 1) {
+      throw new Error("Google sync returned an invalid site count.");
+    }
+    if (!await loadAdsenseSites()) return;
+    await loadAdsenseGoogleStatus();
+    setAdsenseSitesMessage(
+      `Synced ${Number(data.synced_count)} site${Number(data.synced_count) === 1 ? "" : "s"} from Google. The public Ready count is refreshed.`,
+      "success"
+    );
+  } catch (error) {
+    setAdsenseSitesMessage(`Could not sync AdSense sites: ${error.message || error}`, "error");
+  } finally {
+    syncAdsenseGoogleButton.disabled = !adsenseGoogleConnected;
   }
 }
 
@@ -482,6 +596,165 @@ async function loadAdminTestimonials() {
       "error"
     );
     return false;
+  }
+}
+
+function setClientOrdersMessage(message, kind = "") {
+  clientOrdersMessage.textContent = message;
+  clientOrdersMessage.dataset.kind = kind;
+}
+
+function formatOrderDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? "Date unavailable" : date.toLocaleString();
+}
+
+function renderClientOrders(orders) {
+  clientOrderList.replaceChildren();
+  if (!orders.length) {
+    const empty = document.createElement("p");
+    empty.className = "admin-empty-list";
+    empty.textContent = "No client orders have been added yet.";
+    clientOrderList.append(empty);
+    return;
+  }
+
+  orders.forEach((order) => {
+    const item = document.createElement("article");
+    item.className = "client-order-item";
+
+    const heading = document.createElement("div");
+    heading.className = "client-order-heading";
+    const project = document.createElement("h3");
+    project.textContent = order.project_name;
+    const email = document.createElement("a");
+    email.href = `mailto:${order.client_email}`;
+    email.textContent = `${order.client_name} · ${order.client_email}`;
+    heading.append(project, email);
+
+    const status = document.createElement("p");
+    status.className = "client-order-status";
+    if (order.feedback_received_at) {
+      status.textContent = `Feedback received ${formatOrderDate(order.feedback_received_at)}. Review it in Projects → Client feedback.`;
+      status.dataset.kind = "success";
+    } else if (order.feedback_request_state === "sending") {
+      status.textContent = "Feedback email is being sent.";
+    } else if (order.feedback_request_state === "unknown") {
+      status.textContent = order.feedback_request_error || "Email delivery is uncertain. Check Gmail Sent before retrying.";
+      status.dataset.kind = "error";
+    } else if (order.feedback_request_state === "failed") {
+      status.textContent = order.feedback_request_error || "Feedback email failed. Retry when the email settings are ready.";
+      status.dataset.kind = "error";
+    } else if (order.feedback_request_state === "sent") {
+      status.textContent = `Feedback request emailed ${formatOrderDate(order.feedback_requested_at)}.`;
+    } else if (order.handover_at) {
+      status.textContent = `Handed over ${formatOrderDate(order.handover_at)}. Feedback request not sent yet.`;
+    } else {
+      status.textContent = "In progress. Mark as handed over when delivery is complete.";
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "client-order-actions";
+    if (!order.feedback_received_at && !["sending", "unknown"].includes(order.feedback_request_state)) {
+      const requestButton = document.createElement("button");
+      requestButton.type = "button";
+      requestButton.className = "admin-request-open";
+      requestButton.textContent = order.feedback_request_state === "sent"
+        ? "Resend feedback link"
+        : order.feedback_request_state === "failed"
+          ? "Retry feedback email"
+          : order.handover_at
+            ? "Send feedback request"
+            : "Mark handed over & send request";
+      requestButton.addEventListener("click", () => requestClientFeedback(order, requestButton));
+      actions.append(requestButton);
+    }
+
+    if (!order.handover_at) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "admin-delete-button";
+      remove.textContent = "Delete order";
+      remove.addEventListener("click", () => deleteClientOrder(order, remove));
+      actions.append(remove);
+    }
+
+    item.append(heading, status, actions);
+    clientOrderList.append(item);
+  });
+}
+
+async function loadClientOrders() {
+  refreshClientOrdersButton.disabled = true;
+  setClientOrdersMessage("Loading client orders...");
+  try {
+    const { data, error } = await adminSupabase
+      .from("client_orders")
+      .select("id, client_name, client_email, project_name, handover_at, feedback_request_state, feedback_request_error, feedback_requested_at, feedback_received_at, created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+
+    clientOrders = data || [];
+    renderClientOrders(clientOrders);
+    setClientOrdersMessage(`Showing ${clientOrders.length} client order${clientOrders.length === 1 ? "" : "s"}.`);
+    return true;
+  } catch (error) {
+    clientOrderList.replaceChildren();
+    setClientOrdersMessage(
+      `Could not load client orders. Run supabase/migrations/20261231123500_client_handover_feedback.sql. Details: ${error.message || error}`,
+      "error"
+    );
+    return false;
+  } finally {
+    refreshClientOrdersButton.disabled = false;
+  }
+}
+
+async function requestClientFeedback(order, button) {
+  if (!order.handover_at && !window.confirm(
+    `Confirm that ${order.project_name} has been handed over. A private feedback link will be emailed to ${order.client_email}.`
+  )) {
+    return;
+  }
+  if (order.feedback_request_state === "sent" && !window.confirm(
+    `Send a new feedback link to ${order.client_email}? The previous link will stop working.`
+  )) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Sending feedback link...";
+  setClientOrdersMessage(`Sending a private feedback request to ${order.client_email}...`);
+  try {
+    const { data, error } = await adminSupabase.functions.invoke("feedback-request", {
+      body: { order_id: order.id }
+    });
+    if (error) throw error;
+    if (!data?.email_sent) throw new Error("The feedback request email was not sent.");
+    if (await loadClientOrders()) {
+      setClientOrdersMessage(`Feedback request sent to ${order.client_email}.`, "success");
+    }
+  } catch (error) {
+    const message = await getFunctionErrorMessage(error, "The feedback request could not be sent.");
+    await loadClientOrders();
+    setClientOrdersMessage(`Feedback request failed: ${message}`, "error");
+  }
+}
+
+async function deleteClientOrder(order, button) {
+  if (!window.confirm(`Delete the in-progress order for ${order.client_name}?`)) return;
+  button.disabled = true;
+  try {
+    const { error } = await adminSupabase
+      .from("client_orders")
+      .delete()
+      .eq("id", order.id);
+    if (error) throw error;
+    if (await loadClientOrders()) setClientOrdersMessage("Client order deleted.", "success");
+  } catch (error) {
+    setClientOrdersMessage(`Could not delete the client order: ${error.message || error}`, "error");
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -984,9 +1257,12 @@ async function verifyAdmin(session) {
     loadContactRequests(),
     loadMeetingBookings(),
     loadMeetingSettings(),
+    loadClientOrders(),
     loadAdsenseSites(),
+    loadAdsenseGoogleStatus(),
     loadAdminTestimonials()
   ]);
+  showAdsenseOAuthResult();
 }
 
 document.querySelector("#login-form").addEventListener("submit", async (event) => {
@@ -1018,7 +1294,39 @@ document.querySelector("#sign-out-button").addEventListener("click", async () =>
 document.querySelector("#reset-form-button").addEventListener("click", clearProjectForm);
 refreshRequestsButton.addEventListener("click", loadContactRequests);
 refreshMeetingsButton.addEventListener("click", loadMeetingBookings);
+refreshClientOrdersButton.addEventListener("click", loadClientOrders);
 saveMeetingSettingsButton.addEventListener("click", saveMeetingSettings);
+
+clientOrderForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formData = new FormData(clientOrderForm);
+  const submitButton = clientOrderForm.querySelector('button[type="submit"]');
+  const clientName = String(formData.get("client_name") || "").trim();
+  const clientEmail = String(formData.get("client_email") || "").trim();
+  const projectName = String(formData.get("project_name") || "").trim();
+
+  submitButton.disabled = true;
+  setClientOrdersMessage("Adding client order...");
+  try {
+    const { error } = await adminSupabase
+      .from("client_orders")
+      .insert({
+        client_name: clientName,
+        client_email: clientEmail,
+        project_name: projectName
+      });
+    if (error) throw error;
+
+    clientOrderForm.reset();
+    if (await loadClientOrders()) {
+      setClientOrdersMessage("Client order added. Mark it handed over when delivery is complete.", "success");
+    }
+  } catch (error) {
+    setClientOrdersMessage(`Could not add the client order: ${error.message || error}`, "error");
+  } finally {
+    submitButton.disabled = false;
+  }
+});
 
 const workspaceTabs = [
   { button: document.querySelector("#clients-tab"), panel: document.querySelector("#clients-view") },
@@ -1189,6 +1497,9 @@ adsenseSiteForm.addEventListener("submit", async (event) => {
     submitButton.disabled = false;
   }
 });
+
+connectAdsenseGoogleButton.addEventListener("click", connectAdsenseGoogle);
+syncAdsenseGoogleButton.addEventListener("click", syncAdsenseGoogle);
 
 testimonialForm.addEventListener("submit", async (event) => {
   event.preventDefault();

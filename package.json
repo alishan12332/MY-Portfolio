@@ -6,6 +6,7 @@
     "build:portfolio": "node scripts/build-vercel.mjs portfolio",
     "build:admin": "node scripts/build-vercel.mjs admin",
     "test:meetings": "node --test scripts/meeting.test.mjs scripts/meeting-metrics.test.mjs",
-    "test:adsense": "node --test scripts/adsense-sites.test.mjs"
+    "test:adsense": "node --test scripts/adsense-sites.test.mjs",
+    "test:feedback": "node --test scripts/feedback.test.mjs"
   }
 }

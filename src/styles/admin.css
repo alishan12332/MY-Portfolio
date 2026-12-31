@@ -780,6 +780,36 @@
   font-size: 11px;
 }
 
+.adsense-admin-toolbar {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+
+.adsense-google-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.adsense-google-actions > span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.adsense-google-actions button {
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: 11px;
+}
+
+.adsense-google-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .adsense-admin-count strong {
   display: grid;
   min-width: 32px;
@@ -894,6 +924,12 @@
     align-items: flex-start;
   }
 
+  .adsense-admin-toolbar,
+  .adsense-google-actions {
+    justify-items: start;
+    justify-content: flex-start;
+  }
+
   .adsense-site-controls {
     grid-template-columns: 1fr;
   }
@@ -901,6 +937,102 @@
   .adsense-site-controls .admin-checkbox {
     grid-column: auto;
   }
+}
+
+.client-orders-help {
+  margin: -8px 0 20px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.client-order-form {
+  display: grid;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fbfcfe;
+}
+
+.client-order-form > .admin-primary-button {
+  justify-self: start;
+}
+
+.client-orders-message {
+  margin: 12px 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.client-orders-message[data-kind="error"],
+.client-order-status[data-kind="error"] {
+  color: #b42318;
+}
+
+.client-orders-message[data-kind="success"],
+.client-order-status[data-kind="success"] {
+  color: #137547;
+}
+
+.client-order-list {
+  display: grid;
+  gap: 10px;
+}
+
+.client-order-item {
+  display: grid;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.client-order-heading h3 {
+  margin: 0;
+  color: #263449;
+  font-size: 14px;
+}
+
+.client-order-heading a {
+  display: inline-block;
+  margin-top: 5px;
+  color: #2563eb;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.client-order-status {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.client-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.client-order-actions .admin-delete-button {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #f1d2d0;
+  border-radius: 8px;
+  color: #b42318;
+  background: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.client-order-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .testimonials-admin-help {

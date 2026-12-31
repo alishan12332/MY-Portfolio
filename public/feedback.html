@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#07101d" />
+  <title>Project feedback | HaseebTech</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../src/styles/styles.css?v=20261231-3" />
+</head>
+
+<body class="feedback-page">
+  <main class="feedback-shell">
+    <a class="feedback-brand" href="/" aria-label="HaseebTech home">✦ HaseebTech</a>
+    <section class="feedback-card" aria-labelledby="feedback-title">
+      <p class="feedback-eyebrow">Your project experience</p>
+      <h1 id="feedback-title">Share your feedback</h1>
+      <p class="feedback-intro">Your honest feedback helps improve future projects. Sharing feedback is optional and does not affect your project, support, or files.</p>
+      <form class="feedback-form" id="feedback-form" hidden>
+        <label for="feedback-text">How was your experience?</label>
+        <textarea id="feedback-text" name="testimonial" minlength="10" maxlength="1200" rows="6" required
+          placeholder="Share what went well or what could be improved."></textarea>
+        <label class="feedback-permission">
+          <input type="checkbox" name="permission_confirmed" />
+          <span>I give HaseebTech permission to review and, if approved, display my feedback with my name and project on its portfolio. This is optional; if unchecked, my feedback stays private.</span>
+        </label>
+        <button type="submit" id="feedback-submit-button">Send feedback</button>
+      </form>
+      <p class="feedback-message" id="feedback-message" role="status" aria-live="polite"></p>
+      <a class="feedback-home-link" href="/">Visit HaseebTech</a>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../src/lib/supabase.js?v=20261230-8"></script>
+  <script type="module" src="../src/sections/feedback.js?v=20261231-1"></script>
+</body>
+
+</html>

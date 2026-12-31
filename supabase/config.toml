@@ -9,3 +9,27 @@ entrypoint = "./functions/meeting-confirm/index.js"
 [functions.contact-confirm]
 verify_jwt = true
 entrypoint = "./functions/contact-confirm/index.js"
+
+[functions.feedback-request]
+verify_jwt = true
+entrypoint = "./functions/feedback-request/index.js"
+
+[functions.feedback-submit]
+verify_jwt = false
+entrypoint = "./functions/feedback-submit/index.js"
+
+[functions.adsense-oauth-start]
+verify_jwt = true
+entrypoint = "./functions/adsense-oauth-start/index.js"
+
+[functions.adsense-oauth-callback]
+verify_jwt = false
+entrypoint = "./functions/adsense-oauth-callback/index.js"
+
+[functions.adsense-google-status]
+verify_jwt = true
+entrypoint = "./functions/adsense-google-status/index.js"
+
+[functions.adsense-sync]
+verify_jwt = true
+entrypoint = "./functions/adsense-sync/index.js"
