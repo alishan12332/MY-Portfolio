@@ -63,7 +63,8 @@ if (target !== "portfolio" && target !== "admin") {
 mkdirSync(outputDirectory, { recursive: true });
 copyFile("public/favicon.svg", "favicon.svg");
 copyFile("src/lib/supabase.js");
-copyImages("src/assets", "assets");
+copyImages("src/assets/profile", "assets/profile");
+copyImages("src/assets/projects", "assets");
 
 if (target === "portfolio") {
   for (const [source, destination] of [
@@ -95,7 +96,8 @@ if (target === "portfolio") {
     throw new Error("Could not find the admin links to update.");
   }
   const updatedIndex = indexHtml
-    .replaceAll("../src/assets/", "assets/")
+    .replaceAll("../src/assets/projects/", "assets/")
+    .replaceAll("../src/assets/profile/", "assets/profile/")
     .replaceAll("../src/", "src/")
     .replaceAll("../supabase/", "supabase/")
     .replace(
@@ -110,7 +112,8 @@ if (target === "portfolio") {
     const pagePath = path.join(outputDirectory, file);
     const html = readFileSync(pagePath, "utf8");
     const updatedHtml = html
-      .replaceAll("../src/assets/", "assets/")
+      .replaceAll("../src/assets/projects/", "assets/")
+      .replaceAll("../src/assets/profile/", "assets/profile/")
       .replaceAll("../src/", "src/");
     writeFileSync(pagePath, updatedHtml);
   }
