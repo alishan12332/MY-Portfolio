@@ -100,7 +100,7 @@ body .material-symbols-rounded {
   color: var(--ink);
 }
 
-.nav-links a.active::after {
+.nav-links .services-nav-link::after {
   transform: scaleX(1);
 }
 
@@ -1315,11 +1315,21 @@ footer {
 
   .nav-links a {
     padding: 14px 0;
-    border-bottom: 1px solid #e7e7e1;
+    border-bottom: 0;
   }
 
   .nav-links a::after {
     display: none;
+  }
+
+  .nav-links .services-nav-link {
+    align-self: flex-start;
+    width: fit-content;
+  }
+
+  .nav-links .services-nav-link::after {
+    bottom: 8px;
+    display: block;
   }
 
   .hero {
