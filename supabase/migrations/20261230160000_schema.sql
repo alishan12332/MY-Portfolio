@@ -6,7 +6,7 @@ create table if not exists public.projects (
   title text not null,
   description text not null,
   project_type text not null check (project_type in ('personal', 'company')),
-  category text not null check (category in ('web', 'mobile')),
+  category text not null check (category in ('web', 'mobile', 'adsense')),
   category_label text,
   company text,
   image_url text,

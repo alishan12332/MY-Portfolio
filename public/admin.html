@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Portfolio Admin | HaseebTech</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261230-10" />
-  <link rel="stylesheet" href="admin.css?v=20261230-4" />
+  <link rel="stylesheet" href="../src/styles/styles.css?v=20261230-11" />
+  <link rel="stylesheet" href="../src/styles/admin.css?v=20261230-5" />
 </head>
 
 <body class="admin-page">
@@ -44,9 +44,9 @@
       <h2>Connect the project database</h2>
       <p>The admin panel is ready, but it needs your Supabase project before sign-in or database changes can work.</p>
       <ol>
-        <li>Run <code>supabase/schema.sql</code>, <code>supabase/contact-requests.sql</code>, and <code>supabase/meeting-bookings.sql</code> in the Supabase SQL Editor.</li>
-        <li>Create your admin email/password user and add it to <code>portfolio_admins</code> as described in <a href="supabase/SETUP.md">the setup guide</a>.</li>
-        <li>Set the project URL and public anon key in <code>supabase-config.js</code>.</li>
+        <li>Run the SQL files in <code>supabase/migrations/</code> in the Supabase SQL Editor.</li>
+        <li>Create your admin email/password user and add it to <code>portfolio_admins</code> as described in <a href="../supabase/SETUP.md">the setup guide</a>.</li>
+        <li>Set the project URL and public anon key in <code>src/lib/supabase.js</code>.</li>
       </ol>
     </section>
 
@@ -121,7 +121,7 @@
           </label>
           <p class="meeting-schedule-summary" id="meeting-schedule-summary">Monday-Friday, 09:00-17:00 Asia/Karachi, 30-minute meetings.</p>
           <p class="meeting-settings-status" id="meeting-settings-status" role="status" aria-live="polite"></p>
-          <p class="meeting-settings-help">The assistant proposes the next open time. You confirm it here; only then is the calendar invite and meeting link emailed to the client. Connect Google Calendar and email before enabling; see <a href="supabase/SETUP.md">the setup guide</a>.</p>
+          <p class="meeting-settings-help">The assistant proposes the next open time. You confirm it here; only then is the calendar invite and meeting link emailed to the client. Connect Google Calendar and email before enabling; see <a href="../supabase/SETUP.md">the setup guide</a>.</p>
           <button class="admin-primary-button" id="save-meeting-settings" type="button">Save meeting settings</button>
         </section>
 
@@ -180,10 +180,11 @@
                 </select>
               </label>
               <label>
-                Platform
+                Project category
                 <select name="category" required>
                   <option value="web">Web</option>
                   <option value="mobile">Mobile</option>
+                  <option value="adsense">AdSense readiness</option>
                 </select>
               </label>
             </div>
@@ -215,8 +216,8 @@
             </label>
             <div class="admin-field-row">
               <label>
-                Live project URL
-                <input type="url" name="live_url" placeholder="https://" />
+                Website / live site link <span class="admin-optional">(optional)</span>
+                <input type="url" name="live_url" placeholder="https://example.com" />
               </label>
               <label>
                 App store URL <span class="admin-optional">(optional)</span>
@@ -277,8 +278,8 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=20261229-7"></script>
-  <script type="module" src="admin.js?v=20261230-10"></script>
+  <script src="../src/lib/supabase.js?v=20261230-8"></script>
+  <script type="module" src="../src/admin/admin.js?v=20261230-11"></script>
 </body>
 
 </html>

@@ -61,39 +61,57 @@ if (target !== "portfolio" && target !== "admin") {
 }
 
 mkdirSync(outputDirectory, { recursive: true });
-copyFile("supabase-config.js");
-copyImages("assets");
+copyFile("public/favicon.svg", "favicon.svg");
+copyFile("src/lib/supabase.js");
+copyImages("src/assets", "assets");
 
 if (target === "portfolio") {
-  for (const file of ["index.html", "services.html", "styles.css", "script.js", "booking-chat.js"]) {
-    copyFile(file);
+  for (const [source, destination] of [
+    ["public/index.html", "index.html"],
+    ["public/services.html", "services.html"],
+    ["src/styles/styles.css", "src/styles/styles.css"],
+    ["src/sections/script.js", "src/sections/script.js"],
+    ["src/sections/booking-chat.js", "src/sections/booking-chat.js"],
+    ["src/components/navigation.js", "src/components/navigation.js"],
+    ["src/lib/project-categories.js", "src/lib/project-categories.js"],
+  ]) {
+    copyFile(source, destination);
   }
-
-  const indexPath = path.join(outputDirectory, "index.html");
-  const indexHtml = readFileSync(indexPath, "utf8");
-  const adminLink = '<a href="admin.html">Admin</a>';
-  if (!indexHtml.includes(adminLink)) {
-    throw new Error("Could not find the portfolio admin link to update.");
-  }
-  const updatedIndex = indexHtml.replace(
-    adminLink,
-    `<a href="${siteUrls.admin}/">Admin</a>`,
-  );
-  writeFileSync(indexPath, updatedIndex);
 } else {
-  for (const file of ["admin.css", "admin.js", "meeting-metrics.js", "styles.css", "supabase/SETUP.md"]) {
-    copyFile(file);
+  for (const [source, destination] of [
+    ["src/styles/admin.css", "src/styles/admin.css"],
+    ["src/admin/admin.js", "src/admin/admin.js"],
+    ["src/lib/meeting-metrics.js", "src/lib/meeting-metrics.js"],
+    ["src/styles/styles.css", "src/styles/styles.css"],
+    ["supabase/SETUP.md", "supabase/SETUP.md"],
+  ]) {
+    copyFile(source, destination);
   }
-  copyFile("admin.html", "index.html");
+  copyFile("public/admin.html", "index.html");
 
   const indexPath = path.join(outputDirectory, "index.html");
   const indexHtml = readFileSync(indexPath, "utf8");
   if (!indexHtml.includes('href="index.html"')) {
     throw new Error("Could not find the admin links to update.");
   }
-  const updatedIndex = indexHtml.replace(
-    /href="index\.html"/g,
-    `href="${siteUrls.portfolio}/"`,
-  );
+  const updatedIndex = indexHtml
+    .replaceAll("../src/assets/", "assets/")
+    .replaceAll("../src/", "src/")
+    .replaceAll("../supabase/", "supabase/")
+    .replace(
+      /href="index\.html"/g,
+      `href="${siteUrls.portfolio}/"`,
+    );
   writeFileSync(indexPath, updatedIndex);
+}
+
+if (target === "portfolio") {
+  for (const file of ["index.html", "services.html"]) {
+    const pagePath = path.join(outputDirectory, file);
+    const html = readFileSync(pagePath, "utf8");
+    const updatedHtml = html
+      .replaceAll("../src/assets/", "assets/")
+      .replaceAll("../src/", "src/");
+    writeFileSync(pagePath, updatedHtml);
+  }
 }

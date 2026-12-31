@@ -3061,6 +3061,10 @@ h6,
 }
 
 #work .project-filters button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   min-width: 72px;
   height: 38px;
   padding: 0 15px;
@@ -3072,10 +3076,28 @@ h6,
   transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
 }
 
+#work .filter-count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  color: #64748b;
+  background: #edf2f8;
+  font-size: 10px;
+  line-height: 1;
+}
+
 #work .project-filters button.active {
   color: #ffffff;
   background: #2563eb;
   box-shadow: 0 5px 14px rgba(37, 99, 235, 0.2);
+}
+
+#work .project-filters button.active .filter-count {
+  color: #1d4ed8;
+  background: #ffffff;
 }
 
 #work .personal-projects {

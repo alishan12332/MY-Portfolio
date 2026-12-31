@@ -4,7 +4,7 @@ import {
   countPendingReviews,
   countScheduledMeetings,
   getMeetingStatusLabel
-} from "./meeting-metrics.js?v=20261230-2";
+} from "../lib/meeting-metrics.js?v=20261230-3";
 
 const adminConfig = window.PORTFOLIO_SUPABASE_CONFIG;
 const adminMessage = document.querySelector("#admin-message");
@@ -151,7 +151,7 @@ function renderSavedProjects(projects) {
     const subtitle = document.createElement("p");
     subtitle.textContent = [
       project.project_type === "company" ? "Company" : "Personal",
-      project.category === "mobile" ? "Mobile" : "Web",
+      { mobile: "Mobile", adsense: "AdSense readiness", web: "Web" }[project.category] || "Web",
       project.category_label,
       project.published ? "Published" : "Draft"
     ].filter(Boolean).join(" · ");
@@ -380,7 +380,7 @@ async function loadContactRequests() {
   } catch (error) {
     requestList.replaceChildren();
     setRequestMessage(
-      `Could not load requests. Run supabase/contact-requests.sql in the Supabase SQL Editor. Details: ${error.message || error}`,
+      `Could not load requests. Run supabase/migrations/20261230160100_contact_requests.sql in the Supabase SQL Editor. Details: ${error.message || error}`,
       "error"
     );
   } finally {
@@ -546,7 +546,7 @@ async function loadMeetingBookings() {
   } catch (error) {
     meetingBookingList.replaceChildren();
     setMeetingBookingsMessage(
-      `Could not load client meetings. Run supabase/meeting-bookings.sql and deploy the booking functions. Details: ${error.message || error}`,
+      `Could not load client meetings. Run supabase/migrations/20261230160200_meeting_bookings.sql and deploy the booking functions. Details: ${error.message || error}`,
       "error"
     );
   } finally {
@@ -571,7 +571,7 @@ async function loadMeetingSettings() {
     meetingSettingsStatus.textContent = "Schedule is ready. Configure Google Calendar and email secrets before enabling.";
     meetingSettingsStatus.dataset.kind = "";
   } catch (error) {
-    meetingSettingsStatus.textContent = `Could not load meeting settings. Run supabase/meeting-bookings.sql. Details: ${error.message || error}`;
+    meetingSettingsStatus.textContent = `Could not load meeting settings. Run supabase/migrations/20261230160200_meeting_bookings.sql. Details: ${error.message || error}`;
     meetingSettingsStatus.dataset.kind = "error";
     saveMeetingSettingsButton.disabled = true;
   }

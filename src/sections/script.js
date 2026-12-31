@@ -1,33 +1,4 @@
-const menuButton = document.querySelector(".menu-button");
-const navLinks = document.querySelector(".nav-links");
-
-menuButton.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("open");
-  menuButton.classList.toggle("open", isOpen);
-  menuButton.setAttribute("aria-expanded", String(isOpen));
-});
-
-navLinks.addEventListener("click", (event) => {
-  if (event.target.closest("a")) {
-    navLinks.classList.remove("open");
-    menuButton.classList.remove("open");
-    menuButton.setAttribute("aria-expanded", "false");
-  }
-});
-
-const sections = [...document.querySelectorAll("main section[id]")];
-const navItems = [...document.querySelectorAll('.nav-links a[href^="#"]')];
-
-const sectionObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    navItems.forEach((link) => {
-      link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
-    });
-  });
-}, { rootMargin: "-35% 0px -55% 0px" });
-
-sections.forEach((section) => sectionObserver.observe(section));
+import { countProjectCategories } from "../lib/project-categories.js";
 
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
@@ -43,10 +14,21 @@ document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe
 const filterButtons = [...document.querySelectorAll(".project-filters button")];
 let activeProjectFilter = "all";
 
+function updateProjectCounts() {
+  const projectCards = [...document.querySelectorAll(".project-card")];
+  const counts = countProjectCategories(projectCards.map((card) => card.dataset.category));
+  filterButtons.forEach((button) => {
+    const count = button.querySelector("[data-filter-count]");
+    if (!count) return;
+    count.textContent = String(counts[button.dataset.filter] || 0);
+  });
+}
+
 function applyProjectFilter() {
   const projectCards = [...document.querySelectorAll(".project-card")];
   const projectGroups = [...document.querySelectorAll(".project-group")];
 
+  updateProjectCounts();
   projectCards.forEach((card) => {
     card.classList.toggle(
       "hidden",
@@ -71,6 +53,8 @@ filterButtons.forEach((button) => {
     applyProjectFilter();
   });
 });
+
+updateProjectCounts();
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -103,7 +87,7 @@ function projectTags(project) {
 function renderProject(project, index) {
   const title = escapeHtml(project.title);
   const description = escapeHtml(project.description);
-  const category = ["web", "mobile"].includes(project.category) ? project.category : "web";
+  const category = ["web", "mobile", "adsense"].includes(project.category) ? project.category : "web";
   const imageUrl = safeProjectUrl(project.image_url);
   const imageAlt = escapeHtml(project.image_alt || project.title);
   const image = (className) => imageUrl
@@ -116,8 +100,18 @@ function renderProject(project, index) {
     const company = escapeHtml(project.company || "Company project");
     const storeUrl = safeProjectUrl(project.store_url);
     const liveUrl = safeProjectUrl(project.live_url);
-    const destination = storeUrl || liveUrl;
-    const destinationLabel = storeUrl ? "Available on Google Play" : "View project";
+    const destinations = [
+      storeUrl && {
+        url: storeUrl,
+        icon: "play_arrow",
+        label: "Available on Google Play"
+      },
+      liveUrl && {
+        url: liveUrl,
+        icon: "arrow_outward",
+        label: "Visit website"
+      }
+    ].filter(Boolean);
     return `
       <article class="project-card company-logo-card reveal" data-category="${category}">
         <div class="project-visual company-logo-visual visual-blue">${image("company-logo")}</div>
@@ -127,7 +121,7 @@ function renderProject(project, index) {
             ${project.category_label ? `<p class="project-service-category">${escapeHtml(project.category_label)}</p>` : ""}
             <h3>${title}</h3>
             <p class="project-description">${description}</p>
-            ${destination ? `<a class="project-platform" href="${escapeHtml(destination)}" target="_blank" rel="noopener noreferrer"><span class="material-symbols-rounded" aria-hidden="true">${storeUrl ? "play_arrow" : "arrow_outward"}</span> ${destinationLabel}</a>` : ""}
+            ${destinations.map(({ url, icon, label }) => `<a class="project-platform" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><span class="material-symbols-rounded" aria-hidden="true">${icon}</span> ${label}</a>`).join("")}
             <div class="project-tags">${tags}</div>
           </div>
           ${project.status ? `<span class="project-complete"><span class="material-symbols-rounded" aria-hidden="true">check</span> ${escapeHtml(project.status)}</span>` : ""}
@@ -139,7 +133,11 @@ function renderProject(project, index) {
   const accentClasses = ["visual-peach", "visual-mint", "visual-purple"];
   const accentClass = accentClasses[index % accentClasses.length];
   const status = escapeHtml(project.status || "Project");
-  const categoryLabel = category === "mobile" ? "Mobile experience" : "Web experience";
+  const categoryLabel = category === "mobile"
+    ? "Mobile experience"
+    : category === "adsense"
+      ? "Google AdSense readiness"
+      : "Web experience";
   return `
     <article class="project-card reveal" data-category="${category}">
       <div class="project-visual ${accentClass}">

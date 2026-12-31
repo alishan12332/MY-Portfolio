@@ -5,12 +5,13 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 ## 1. Create the database
 
 1. Create a Supabase project.
-2. Open **SQL Editor**, paste in `supabase/schema.sql`, and run it. This creates the projects table, public read/admin-only write policies, image bucket, and current portfolio projects.
-3. Run `supabase/contact-requests.sql` in the SQL Editor to create the private contact-request table and its row-level security policies. Re-run it after updating the project to add the contact-email delivery status fields and grant the Edge Function service role access to update delivery state and delete replied requests.
-4. Run `supabase/meeting-bookings.sql` to create the meeting schedule and private client-booking tables.
-5. In **Authentication → Settings**, turn off public sign-ups.
-6. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
-7. In SQL Editor, allow that account to manage projects:
+2. Open **SQL Editor** and run `supabase/migrations/20261230160000_schema.sql`. This creates the projects table, public read/admin-only write policies, image bucket, and current portfolio projects.
+3. Run `supabase/migrations/20261230160100_contact_requests.sql` to create the private contact-request table and its row-level security policies. Re-run it after updating the project to add the contact-email delivery status fields and grant the Edge Function service role access to update delivery state and delete replied requests.
+4. Run `supabase/migrations/20261230160200_meeting_bookings.sql` to create the meeting schedule and private client-booking tables.
+5. Run `supabase/migrations/20261231120000_project_adsense_category.sql` to enable AdSense readiness as a project category on existing databases.
+6. In **Authentication → Settings**, turn off public sign-ups.
+7. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
+8. In SQL Editor, allow that account to manage projects:
 
    ```sql
    insert into public.portfolio_admins (user_id)
@@ -20,7 +21,7 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 
 ## 2. Configure the website
 
-In `supabase-config.js`, set the project URL and the public/anon key from **Project Settings → API**:
+In `src/lib/supabase.js`, set the project URL and the public/anon key from **Project Settings → API**:
 
 ```js
 window.PORTFOLIO_SUPABASE_CONFIG = {
@@ -33,7 +34,7 @@ The anon key is designed to be used by the browser. Row-level security keeps unp
 
 ## 3. Sign in and manage projects
 
-- Open `admin.html` locally or at your deployed site and sign in.
+- Open `public/admin.html` locally or at your deployed site and sign in.
 - Add a project, choose **Personal project** or **Company project**, and mark it published to show it on the portfolio.
 - Select an image to upload it to Supabase Storage, or enter an existing image URL.
 - Edit or delete projects from the saved-project list. Deleting a project also attempts to remove its uploaded image.
@@ -86,7 +87,7 @@ After the secrets are saved, sign in to the admin panel, open **Clients**, and e
 
 ## 5. Manage requests and clients
 
-- Open `admin.html` locally or at your deployed admin site and sign in.
+- Open `public/admin.html` locally or at your deployed admin site and sign in.
 - Review incoming inquiries and meeting requests in **Clients**. Confirm a pending inquiry to email the requester the WhatsApp number and link; retry requests marked failed. Replied inquiries can be deleted from the admin list. If delivery is uncertain, check Gmail Sent before taking action, because automatic retry is blocked to prevent duplicates.
 - Confirm or decline a pending meeting. Confirming creates the calendar event and Meet link, then emails the client; resend failed confirmation emails from the meeting card.
 - Manage portfolio entries under **Projects**. Select an image to upload it to Supabase Storage, or enter an existing image URL.

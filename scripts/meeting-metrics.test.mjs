@@ -6,7 +6,8 @@ import {
   countPendingReviews,
   countScheduledMeetings,
   getMeetingStatusLabel
-} from "../meeting-metrics.js";
+} from "../src/lib/meeting-metrics.js";
+import { countProjectCategories } from "../src/lib/project-categories.js";
 
 test("counts replied contact requests and scheduled meetings only after email is sent", () => {
   const contactRequests = [
@@ -35,4 +36,15 @@ test("counts replied contact requests and scheduled meetings only after email is
   assert.equal(canDeleteCompletedMeeting(bookings[0]), false);
   assert.equal(canDeleteRepliedContactRequest(contactRequests[0]), true);
   assert.equal(canDeleteRepliedContactRequest(contactRequests[1]), false);
+});
+
+test("counts projects by platform and AdSense category", () => {
+  assert.deepEqual(
+    countProjectCategories(["web", "mobile", "web", "adsense"]),
+    { all: 4, web: 2, mobile: 1, adsense: 1 }
+  );
+  assert.deepEqual(
+    countProjectCategories(["web", "mobile"]),
+    { all: 2, web: 1, mobile: 1, adsense: 0 }
+  );
 });
