@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../src/styles/styles.css?v=20270102-3" />
-  <link rel="stylesheet" href="../src/styles/admin.css?v=20270101-1" />
+  <link rel="stylesheet" href="../src/styles/styles.css?v=20270102-4" />
+  <link rel="stylesheet" href="../src/styles/admin.css?v=20270102-1" />
 </head>
 
 <body class="admin-page">
@@ -227,7 +227,7 @@
             <h2 id="portfolio-appearance-title"><span class="material-symbols-rounded admin-panel-icon" aria-hidden="true">palette</span>Theme &amp; hero image</h2>
           </div>
         </div>
-        <p class="portfolio-appearance-help">Choose a color theme for the whole portfolio and the image shown in the hero section. Upload a new image or reuse a bundled portrait or saved project image.</p>
+        <p class="portfolio-appearance-help">Choose a theme, optionally replace accent gradients with two or three custom colors, and set the hero image for the whole portfolio.</p>
         <form id="portfolio-appearance-form">
           <div class="portfolio-appearance-fields">
             <label>
@@ -245,6 +245,31 @@
             </label>
             <div class="portfolio-theme-preview" id="portfolio-theme-preview" data-portfolio-theme="violet" aria-label="Selected theme preview">
               <span></span><i></i><b></b>
+            </div>
+            <div class="portfolio-gradient-control">
+              <label class="portfolio-gradient-toggle">
+                <input id="portfolio-gradient-enabled" type="checkbox" />
+                Use custom gradients across the site
+              </label>
+              <p class="portfolio-gradient-hint">Choose two colors, with an optional third stop. This overrides accent gradients on every page, including Services.</p>
+              <div class="portfolio-gradient-inputs" id="portfolio-gradient-inputs" hidden>
+                <label>
+                  Gradient color 1
+                  <input id="portfolio-gradient-color-1" type="color" value="#7a55ee" />
+                </label>
+                <label>
+                  Gradient color 2
+                  <input id="portfolio-gradient-color-2" type="color" value="#4e83f4" />
+                </label>
+                <label class="portfolio-gradient-third-toggle">
+                  <input id="portfolio-gradient-third-enabled" type="checkbox" />
+                  Add a third stop
+                </label>
+                <label id="portfolio-gradient-color-3-field" hidden>
+                  Gradient color 3
+                  <input id="portfolio-gradient-color-3" type="color" value="#a58bff" />
+                </label>
+              </div>
             </div>
             <label>
               Hero image
@@ -484,7 +509,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../src/lib/supabase.js?v=20261230-8"></script>
-  <script type="module" src="../src/admin/admin.js?v=20270102-1"></script>
+  <script type="module" src="../src/admin/admin.js?v=20270102-2"></script>
 </body>
 
 </html>

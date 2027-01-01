@@ -14,9 +14,10 @@ import { normalizeContactEmail } from "../lib/contact-email.js?v=20261231-1";
 import {
   DEFAULT_PORTFOLIO_APPEARANCE,
   getPortfolioAppearance,
+  normalizePortfolioGradientColors,
   normalizePortfolioImageUrl,
   normalizePortfolioTheme
-} from "../lib/portfolio-appearance.js?v=20270102-1";
+} from "../lib/portfolio-appearance.js?v=20270102-2";
 import {
   filterContactRequests,
   filterMeetingBookings
@@ -73,6 +74,20 @@ const contactEmailSettingsStatus = document.querySelector("#contact-email-settin
 const portfolioAppearanceForm = document.querySelector("#portfolio-appearance-form");
 const portfolioThemeSelect = document.querySelector("#portfolio-theme-select");
 const portfolioThemePreview = document.querySelector("#portfolio-theme-preview");
+const portfolioGradientEnabled = document.querySelector("#portfolio-gradient-enabled");
+const portfolioGradientInputs = document.querySelector("#portfolio-gradient-inputs");
+const portfolioGradientColor1 = document.querySelector("#portfolio-gradient-color-1");
+const portfolioGradientColor2 = document.querySelector("#portfolio-gradient-color-2");
+const portfolioGradientThirdEnabled = document.querySelector("#portfolio-gradient-third-enabled");
+const portfolioGradientColor3Field = document.querySelector("#portfolio-gradient-color-3-field");
+const portfolioGradientColor3 = document.querySelector("#portfolio-gradient-color-3");
+const portfolioGradientFields = [
+  portfolioGradientEnabled,
+  portfolioGradientColor1,
+  portfolioGradientColor2,
+  portfolioGradientThirdEnabled,
+  portfolioGradientColor3
+];
 const portfolioHeroImageSelect = document.querySelector("#portfolio-hero-image-select");
 const portfolioHeroImageFile = document.querySelector("#portfolio-hero-image-file");
 const portfolioHeroImagePreview = document.querySelector("#portfolio-hero-image-preview");
@@ -87,6 +102,7 @@ let adsenseGoogleConnected = false;
 let clientTestimonials = [];
 let emailSentToastTimer;
 let portfolioHeroPreviewObjectUrl = "";
+let portfolioGradientStorageAvailable = true;
 const bundledHeroImages = [
   { label: "LinkedIn portrait (PNG)", value: "assets/profile/haseeb-linkedin.png" },
   { label: "LinkedIn portrait (JPG)", value: "assets/profile/haseeb-linkedin.jpg" },
@@ -297,6 +313,13 @@ function setPortfolioAppearanceMessage(message, kind = "") {
   portfolioAppearanceStatus.dataset.kind = kind;
 }
 
+function setPortfolioGradientStorageAvailable(available) {
+  portfolioGradientStorageAvailable = available;
+  portfolioGradientFields.forEach((field) => {
+    field.disabled = !available;
+  });
+}
+
 function isAbsoluteWebImageUrl(value) {
   try {
     const url = new URL(value);
@@ -308,6 +331,22 @@ function isAbsoluteWebImageUrl(value) {
 
 function refreshPortfolioHeroPreview() {
   portfolioThemePreview.dataset.portfolioTheme = portfolioThemeSelect.value;
+  const gradientColors = portfolioGradientEnabled.checked
+    ? normalizePortfolioGradientColors([
+      portfolioGradientColor1.value,
+      portfolioGradientColor2.value,
+      ...(portfolioGradientThirdEnabled.checked ? [portfolioGradientColor3.value] : [])
+    ])
+    : null;
+  portfolioThemePreview.dataset.customGradient = String(Boolean(gradientColors));
+  [
+    ["--portfolio-gradient-color-1", gradientColors?.[0]],
+    ["--portfolio-gradient-color-2", gradientColors?.[1]],
+    ["--portfolio-gradient-color-3", gradientColors?.[2]]
+  ].forEach(([property, value]) => {
+    if (value) portfolioThemePreview.style.setProperty(property, value);
+    else portfolioThemePreview.style.removeProperty(property);
+  });
   if (portfolioHeroImageFile.files?.[0]) return;
   if (portfolioHeroPreviewObjectUrl) {
     URL.revokeObjectURL(portfolioHeroPreviewObjectUrl);
@@ -347,16 +386,37 @@ function populatePortfolioHeroImages(currentImageUrl = "") {
   refreshPortfolioHeroPreview();
 }
 
+function setPortfolioGradientControls(value) {
+  const colors = normalizePortfolioGradientColors(value);
+  portfolioGradientEnabled.checked = Boolean(colors);
+  portfolioGradientInputs.hidden = !colors;
+  portfolioGradientThirdEnabled.checked = colors?.length === 3;
+  portfolioGradientColor3Field.hidden = !portfolioGradientThirdEnabled.checked;
+  if (colors) {
+    portfolioGradientColor1.value = colors[0];
+    portfolioGradientColor2.value = colors[1];
+    if (colors[2]) portfolioGradientColor3.value = colors[2];
+  }
+  refreshPortfolioHeroPreview();
+}
+
 async function loadPortfolioAppearanceSettings() {
   try {
     const appearance = await getPortfolioAppearance(adminSupabase);
+    setPortfolioGradientStorageAvailable(appearance.gradient_storage_available);
     portfolioThemeSelect.value = appearance.theme_key;
+    setPortfolioGradientControls(appearance.gradient_colors);
     populatePortfolioHeroImages(appearance.hero_image_url);
-    setPortfolioAppearanceMessage("Current site appearance loaded.", "success");
+    setPortfolioAppearanceMessage(
+      appearance.gradient_storage_available
+        ? "Current site appearance loaded."
+        : "Theme and hero loaded. Apply the custom gradient migration to enable the color picker.",
+      appearance.gradient_storage_available ? "success" : "warning"
+    );
   } catch (error) {
     populatePortfolioHeroImages();
     setPortfolioAppearanceMessage(
-      `Could not load site appearance. Apply the portfolio appearance migration, then refresh. Details: ${error.message || error}`,
+      `Could not load site appearance. Apply the portfolio appearance and custom gradient migrations if needed, then refresh. Details: ${error.message || error}`,
       "error"
     );
   }
@@ -370,19 +430,31 @@ async function savePortfolioAppearance(event) {
 
   try {
     const themeKey = normalizePortfolioTheme(portfolioThemeSelect.value);
+    const gradientColors = portfolioGradientStorageAvailable && portfolioGradientEnabled.checked
+      ? normalizePortfolioGradientColors([
+        portfolioGradientColor1.value,
+        portfolioGradientColor2.value,
+        ...(portfolioGradientThirdEnabled.checked ? [portfolioGradientColor3.value] : [])
+      ])
+      : null;
     const selectedImageUrl = normalizePortfolioImageUrl(portfolioHeroImageSelect.value);
     const file = portfolioHeroImageFile.files?.[0];
     uploadedImageUrl = await uploadProjectImage(file);
     const heroImageUrl = normalizePortfolioImageUrl(uploadedImageUrl || selectedImageUrl);
+    const appearanceUpdate = {
+      theme_key: themeKey,
+      hero_image_url: heroImageUrl,
+      updated_at: new Date().toISOString()
+    };
+    if (portfolioGradientStorageAvailable) appearanceUpdate.gradient_colors = gradientColors;
+    const selectColumns = portfolioGradientStorageAvailable
+      ? "theme_key, hero_image_url, gradient_colors"
+      : "theme_key, hero_image_url";
     const { data, error } = await adminSupabase
       .from("portfolio_settings")
-      .update({
-        theme_key: themeKey,
-        hero_image_url: heroImageUrl,
-        updated_at: new Date().toISOString()
-      })
+      .update(appearanceUpdate)
       .eq("id", 1)
-      .select("theme_key, hero_image_url")
+      .select(selectColumns)
       .single();
 
     if (error) {
@@ -400,9 +472,13 @@ async function savePortfolioAppearance(event) {
 
     const savedAppearance = {
       theme_key: normalizePortfolioTheme(data.theme_key),
-      hero_image_url: normalizePortfolioImageUrl(data.hero_image_url)
+      hero_image_url: normalizePortfolioImageUrl(data.hero_image_url),
+      gradient_colors: normalizePortfolioGradientColors(data.gradient_colors),
+      gradient_storage_available: portfolioGradientStorageAvailable
     };
     portfolioThemeSelect.value = savedAppearance.theme_key;
+    setPortfolioGradientStorageAvailable(savedAppearance.gradient_storage_available);
+    setPortfolioGradientControls(savedAppearance.gradient_colors);
     portfolioHeroImageFile.value = "";
     if (portfolioHeroPreviewObjectUrl) {
       URL.revokeObjectURL(portfolioHeroPreviewObjectUrl);
@@ -410,8 +486,10 @@ async function savePortfolioAppearance(event) {
     }
     populatePortfolioHeroImages(savedAppearance.hero_image_url);
     setPortfolioAppearanceMessage(
-      "Appearance saved. Refresh the portfolio to see the updated theme and hero image.",
-      "success"
+      savedAppearance.gradient_storage_available
+        ? "Appearance saved. Refresh the portfolio to see the updated theme and hero image."
+        : "Theme and hero saved. Apply the custom gradient migration to enable custom colors.",
+      savedAppearance.gradient_storage_available ? "success" : "warning"
     );
   } catch (error) {
     setPortfolioAppearanceMessage(`Could not save the site appearance: ${error.message || error}`, "error");
@@ -1667,6 +1745,17 @@ saveMeetingSettingsButton.addEventListener("click", saveMeetingSettings);
 contactEmailForm.addEventListener("submit", saveContactEmailSetting);
 portfolioAppearanceForm.addEventListener("submit", savePortfolioAppearance);
 portfolioThemeSelect.addEventListener("change", refreshPortfolioHeroPreview);
+portfolioGradientEnabled.addEventListener("change", () => {
+  portfolioGradientInputs.hidden = !portfolioGradientEnabled.checked;
+  refreshPortfolioHeroPreview();
+});
+portfolioGradientThirdEnabled.addEventListener("change", () => {
+  portfolioGradientColor3Field.hidden = !portfolioGradientThirdEnabled.checked;
+  refreshPortfolioHeroPreview();
+});
+[portfolioGradientColor1, portfolioGradientColor2, portfolioGradientColor3].forEach((input) => {
+  input.addEventListener("input", refreshPortfolioHeroPreview);
+});
 portfolioHeroImageSelect.addEventListener("change", refreshPortfolioHeroPreview);
 portfolioHeroImageFile.addEventListener("change", () => {
   const file = portfolioHeroImageFile.files?.[0];

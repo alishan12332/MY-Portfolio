@@ -1,7 +1,7 @@
 import { countProjectCategories } from "../lib/project-categories.js";
 import { getAdsenseReadySiteCount } from "../lib/adsense-sites.js";
 import { getPublicContactEmail } from "../lib/contact-email.js?v=20261231-1";
-import { applyPortfolioAppearance } from "../lib/portfolio-appearance.js?v=20270102-1";
+import { applyPortfolioAppearance } from "../lib/portfolio-appearance.js?v=20270102-2";
 
 const servicesShowreel = document.querySelector("#services-showreel");
 if (servicesShowreel && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

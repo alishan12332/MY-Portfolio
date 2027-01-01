@@ -1,4 +1,4 @@
-import { applyPortfolioAppearance } from "../lib/portfolio-appearance.js?v=20270102-1";
+import { applyPortfolioAppearance } from "../lib/portfolio-appearance.js?v=20270102-2";
 
 const feedbackForm = document.querySelector("#feedback-form");
 const feedbackText = document.querySelector("#feedback-text");

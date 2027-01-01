@@ -4,6 +4,8 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 
 ## 1. Create the database
 
+For an existing project, apply only the migration files that the project has not already received; do not replay the full setup list.
+
 1. Create a Supabase project.
 2. Open **SQL Editor** and run `supabase/migrations/20261230160000_schema.sql`. This creates the projects table, public read/admin-only write policies, image bucket, and current portfolio projects.
 3. Run `supabase/migrations/20261230160100_contact_requests.sql` to create the private contact-request table and its row-level security policies. Re-run it after updating the project to add the contact-email delivery status fields and grant the Edge Function service role access to update delivery state and delete replied requests.
@@ -17,9 +19,11 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 11. Run `supabase/migrations/20261231145500_adsense_google_ready_count.sql` to count only Google-synced sites whose actual status is Ready.
 12. Run `supabase/migrations/20261231150000_public_contact_email.sql` to configure the public contact email setting.
 13. Run `supabase/migrations/20270102120000_portfolio_appearance_settings.sql` to enable admin-managed site themes and hero images.
-14. In **Authentication → Settings**, turn off public sign-ups.
-15. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
-16. In SQL Editor, allow that account to manage projects:
+14. Run `supabase/migrations/20270102130000_portfolio_unique_themes.sql` to enable the additional portfolio themes.
+15. Run `supabase/migrations/20270102140000_portfolio_custom_gradient.sql` to enable the optional two- or three-color site-wide gradient picker.
+16. In **Authentication → Settings**, turn off public sign-ups.
+17. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
+18. In SQL Editor, allow that account to manage projects:
 
    ```sql
    insert into public.portfolio_admins (user_id)

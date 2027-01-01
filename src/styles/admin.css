@@ -557,6 +557,84 @@
   border-radius: 50%;
 }
 
+.portfolio-gradient-control {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #dbe3ee;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.portfolio-gradient-toggle,
+.portfolio-gradient-third-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.portfolio-gradient-toggle input[type="checkbox"],
+.portfolio-gradient-third-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: #6d55e8;
+}
+
+.portfolio-gradient-hint {
+  margin: -4px 0 0;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.portfolio-gradient-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.portfolio-gradient-inputs[hidden],
+#portfolio-gradient-color-3-field[hidden] {
+  display: none;
+}
+
+.portfolio-gradient-inputs > label:not(.portfolio-gradient-third-toggle) {
+  display: grid;
+  gap: 7px;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.portfolio-gradient-inputs input[type="color"] {
+  width: 100%;
+  min-height: 42px;
+  padding: 4px;
+  border: 1px solid #dbe3ee;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.portfolio-theme-preview[data-custom-gradient="true"] span {
+  background: var(--portfolio-gradient-color-1);
+}
+
+.portfolio-theme-preview[data-custom-gradient="true"] i {
+  background: var(--portfolio-gradient-color-2);
+}
+
+.portfolio-theme-preview[data-custom-gradient="true"] b {
+  background: var(--portfolio-gradient-color-3, var(--portfolio-gradient-color-2));
+}
+
 .portfolio-hero-preview {
   grid-column: 2;
   grid-row: 1 / span 2;
@@ -601,6 +679,10 @@
 
 .portfolio-appearance-status[data-kind="success"] {
   color: #137547;
+}
+
+.portfolio-appearance-status[data-kind="warning"] {
+  color: #9a5b08;
 }
 
 .contact-email-settings-help {
@@ -649,6 +731,10 @@
 }
 
 @media (max-width: 560px) {
+  .portfolio-gradient-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .admin-header {
     min-height: 64px;
     padding: 0 5%;
