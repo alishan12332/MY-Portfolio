@@ -9,6 +9,7 @@
     "test:admin-inbox": "node --test scripts/admin-inbox.test.mjs",
     "test:adsense": "node --test scripts/adsense-sites.test.mjs",
     "test:contact-email": "node --test scripts/contact-email.test.mjs",
+    "test:portfolio-appearance": "node --test scripts/portfolio-appearance.test.mjs",
     "test:feedback": "node --test scripts/feedback.test.mjs"
   }
 }

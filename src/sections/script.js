@@ -1,6 +1,7 @@
 import { countProjectCategories } from "../lib/project-categories.js";
 import { getAdsenseReadySiteCount } from "../lib/adsense-sites.js";
 import { getPublicContactEmail } from "../lib/contact-email.js?v=20261231-1";
+import { applyPortfolioAppearance } from "../lib/portfolio-appearance.js?v=20270102-1";
 
 const servicesShowreel = document.querySelector("#services-showreel");
 if (servicesShowreel && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -109,6 +110,18 @@ async function loadPublicContactEmail() {
 }
 
 loadPublicContactEmail();
+
+async function loadPortfolioAppearance() {
+  try {
+    const supabase = window.getPortfolioSupabaseClient?.();
+    if (!supabase) throw new Error("The Supabase client could not load.");
+    await applyPortfolioAppearance(supabase);
+  } catch (error) {
+    console.error("Could not load the public portfolio appearance:", error);
+  }
+}
+
+loadPortfolioAppearance();
 
 let adsenseCountRequestPending = false;
 async function loadAdsenseReadySiteCount() {

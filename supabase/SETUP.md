@@ -16,9 +16,10 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 10. Run `supabase/migrations/20261231124500_adsense_google_sync.sql` to enable secure Google AdSense authorization and status syncing.
 11. Run `supabase/migrations/20261231145500_adsense_google_ready_count.sql` to count only Google-synced sites whose actual status is Ready.
 12. Run `supabase/migrations/20261231150000_public_contact_email.sql` to configure the public contact email setting.
-13. In **Authentication → Settings**, turn off public sign-ups.
-14. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
-15. In SQL Editor, allow that account to manage projects:
+13. Run `supabase/migrations/20270102120000_portfolio_appearance_settings.sql` to enable admin-managed site themes and hero images.
+14. In **Authentication → Settings**, turn off public sign-ups.
+15. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
+16. In SQL Editor, allow that account to manage projects:
 
    ```sql
    insert into public.portfolio_admins (user_id)
@@ -120,6 +121,7 @@ After the secrets are saved, sign in to the admin panel, open **Clients**, and e
 - Review incoming inquiries and meeting requests in **Clients**. Confirm a pending inquiry to email the requester the WhatsApp number and link; retry requests marked failed. Replied inquiries can be deleted from the admin list. If delivery is uncertain, check Gmail Sent before taking action, because automatic retry is blocked to prevent duplicates.
 - Adjust a pending meeting's date, time, or duration, then confirm or decline it. Confirming creates the calendar event and Meet link, then emails the client; resend failed confirmation emails from the meeting card.
 - Manage portfolio entries under **Projects**. Select an image to upload it to Supabase Storage, or enter an existing image URL.
+- Under **Projects → Theme & hero image**, choose a whole-site gradient theme and select a bundled portrait or saved project image, or upload a new hero image. Refresh the public portfolio to see saved changes.
 - Add a client order under **Clients → Orders & handover**. After delivery, select **Mark handed over & send request** to record handover and email a one-time private feedback link. Clients can submit honest feedback without publishing it; only a separate permission checkbox allows it to be considered for public display. Review the saved draft under **Projects → Client feedback**. Email delivery that is uncertain is blocked from retry until Gmail Sent is checked.
 - Manage testimonials under **Projects → Client feedback**. Save feedback as a draft until the client has given permission, then confirm permission and publish it. The public portfolio shows up to the five most recently published testimonials; admins can view and edit all records.
 - Change the public contact email under **Projects → Public contact email**. This only changes the public portfolio’s direct email link and meeting-chat fallback; it does not change admin sign-in or the Gmail SMTP sender account.

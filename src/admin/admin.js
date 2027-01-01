@@ -12,6 +12,12 @@ import {
 import { createAdsenseSiteCard } from "./adsense-site-cards.js?v=20261231-1";
 import { normalizeContactEmail } from "../lib/contact-email.js?v=20261231-1";
 import {
+  DEFAULT_PORTFOLIO_APPEARANCE,
+  getPortfolioAppearance,
+  normalizePortfolioImageUrl,
+  normalizePortfolioTheme
+} from "../lib/portfolio-appearance.js?v=20270102-1";
+import {
   filterContactRequests,
   filterMeetingBookings
 } from "../lib/admin-inbox.js?v=20270101-1";
@@ -64,6 +70,13 @@ const meetingStatusFilter = document.querySelector("#meeting-status-filter");
 const meetingResultsSummary = document.querySelector("#meeting-results-summary");
 const contactEmailForm = document.querySelector("#contact-email-settings-form");
 const contactEmailSettingsStatus = document.querySelector("#contact-email-settings-status");
+const portfolioAppearanceForm = document.querySelector("#portfolio-appearance-form");
+const portfolioThemeSelect = document.querySelector("#portfolio-theme-select");
+const portfolioThemePreview = document.querySelector("#portfolio-theme-preview");
+const portfolioHeroImageSelect = document.querySelector("#portfolio-hero-image-select");
+const portfolioHeroImageFile = document.querySelector("#portfolio-hero-image-file");
+const portfolioHeroImagePreview = document.querySelector("#portfolio-hero-image-preview");
+const portfolioAppearanceStatus = document.querySelector("#portfolio-appearance-status");
 let adminSupabase;
 let savedProjects = [];
 let contactRequests = [];
@@ -73,6 +86,28 @@ let adsenseSites = [];
 let adsenseGoogleConnected = false;
 let clientTestimonials = [];
 let emailSentToastTimer;
+let portfolioHeroPreviewObjectUrl = "";
+const bundledHeroImages = [
+  { label: "LinkedIn portrait (PNG)", value: "assets/profile/haseeb-linkedin.png" },
+  { label: "LinkedIn portrait (JPG)", value: "assets/profile/haseeb-linkedin.jpg" },
+  { label: "Sharp portrait (JPG)", value: "assets/profile/haseeb-linkedin-sharp.jpg" },
+  { label: "Noisora hero image", value: "assets/noisora/noisora-hero.png" },
+  { label: "Noisora logo", value: "assets/noisora/noisora-wordmark.png" },
+  { label: "Noisora app image", value: "assets/noisora/noisora.png" },
+  { label: "WorkWise project image", value: "assets/workwise/workwise-post.jpg" },
+  { label: "WorkWise app icon", value: "assets/workwise/workwise-app-icon.png" },
+  { label: "WorkWise Play image", value: "assets/workwise/workwise-play.png" },
+  { label: "WorkWise Play listing", value: "assets/workwise/workwise-play-listing.png" },
+  { label: "POS Five Liard preview", value: "assets/pos-five-liard-preview.jpg" },
+  { label: "QR Punch", value: "assets/ess/qr-punch.png" },
+  { label: "Manual Punch", value: "assets/ess/manual-punch.png" },
+  { label: "FlowWise app image", value: "assets/ess/flowwise-play.png" },
+  { label: "FlowWise Play listing", value: "assets/ess/flowwise-play-listing.png" },
+  { label: "FlowWise app icon", value: "assets/ess/flowwise-app-icon.png" },
+  { label: "Face Attendance", value: "assets/ess/face-attendance.png" },
+  { label: "Attendance terminal", value: "assets/ess/attendance-terminal.png" },
+  { label: "Dawacare preview", value: "assets/dawacare-preview.jpg" }
+];
 
 function showEmailSentToast(message) {
   window.clearTimeout(emailSentToastTimer);
@@ -254,6 +289,134 @@ async function loadContactEmailSetting() {
       `Could not load the public contact email. Apply the portfolio contact email migration, then refresh. Details: ${error.message || error}`,
       "error"
     );
+  }
+}
+
+function setPortfolioAppearanceMessage(message, kind = "") {
+  portfolioAppearanceStatus.textContent = message;
+  portfolioAppearanceStatus.dataset.kind = kind;
+}
+
+function isAbsoluteWebImageUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol);
+  } catch {
+    return false;
+  }
+}
+
+function refreshPortfolioHeroPreview() {
+  portfolioThemePreview.dataset.portfolioTheme = portfolioThemeSelect.value;
+  if (portfolioHeroImageFile.files?.[0]) return;
+  if (portfolioHeroPreviewObjectUrl) {
+    URL.revokeObjectURL(portfolioHeroPreviewObjectUrl);
+    portfolioHeroPreviewObjectUrl = "";
+  }
+  const imageUrl = normalizePortfolioImageUrl(portfolioHeroImageSelect.value);
+  portfolioHeroImagePreview.src = new URL(imageUrl, window.location.href).href;
+}
+
+function populatePortfolioHeroImages(currentImageUrl = "") {
+  const options = [...bundledHeroImages];
+  const seen = new Set(options.map(({ value }) => value));
+
+  savedProjects.forEach((project) => {
+    const imageUrl = typeof project.image_url === "string" ? project.image_url.trim() : "";
+    if (!imageUrl || !isAbsoluteWebImageUrl(imageUrl) || seen.has(imageUrl)) return;
+    seen.add(imageUrl);
+    options.push({
+      label: `${project.title || "Saved project"} image`,
+      value: imageUrl
+    });
+  });
+
+  const selectedImageUrl = currentImageUrl || DEFAULT_PORTFOLIO_APPEARANCE.hero_image_url;
+  if (!seen.has(selectedImageUrl)) {
+    options.push({ label: "Current custom hero image", value: selectedImageUrl });
+  }
+
+  portfolioHeroImageSelect.replaceChildren();
+  options.forEach(({ label, value }) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    portfolioHeroImageSelect.append(option);
+  });
+  portfolioHeroImageSelect.value = selectedImageUrl;
+  refreshPortfolioHeroPreview();
+}
+
+async function loadPortfolioAppearanceSettings() {
+  try {
+    const appearance = await getPortfolioAppearance(adminSupabase);
+    portfolioThemeSelect.value = appearance.theme_key;
+    populatePortfolioHeroImages(appearance.hero_image_url);
+    setPortfolioAppearanceMessage("Current site appearance loaded.", "success");
+  } catch (error) {
+    populatePortfolioHeroImages();
+    setPortfolioAppearanceMessage(
+      `Could not load site appearance. Apply the portfolio appearance migration, then refresh. Details: ${error.message || error}`,
+      "error"
+    );
+  }
+}
+
+async function savePortfolioAppearance(event) {
+  event.preventDefault();
+  const submitButton = portfolioAppearanceForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  let uploadedImageUrl = "";
+
+  try {
+    const themeKey = normalizePortfolioTheme(portfolioThemeSelect.value);
+    const selectedImageUrl = normalizePortfolioImageUrl(portfolioHeroImageSelect.value);
+    const file = portfolioHeroImageFile.files?.[0];
+    uploadedImageUrl = await uploadProjectImage(file);
+    const heroImageUrl = normalizePortfolioImageUrl(uploadedImageUrl || selectedImageUrl);
+    const { data, error } = await adminSupabase
+      .from("portfolio_settings")
+      .update({
+        theme_key: themeKey,
+        hero_image_url: heroImageUrl,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", 1)
+      .select("theme_key, hero_image_url")
+      .single();
+
+    if (error) {
+      const uploadedPath = storageObjectPath(uploadedImageUrl);
+      if (uploadedPath) {
+        const { error: cleanupError } = await adminSupabase.storage
+          .from("portfolio-projects")
+          .remove([uploadedPath]);
+        if (cleanupError) {
+          throw new Error(`${error.message}. The new hero image could not be removed: ${cleanupError.message}`);
+        }
+      }
+      throw error;
+    }
+
+    const savedAppearance = {
+      theme_key: normalizePortfolioTheme(data.theme_key),
+      hero_image_url: normalizePortfolioImageUrl(data.hero_image_url)
+    };
+    portfolioThemeSelect.value = savedAppearance.theme_key;
+    portfolioHeroImageFile.value = "";
+    if (portfolioHeroPreviewObjectUrl) {
+      URL.revokeObjectURL(portfolioHeroPreviewObjectUrl);
+      portfolioHeroPreviewObjectUrl = "";
+    }
+    populatePortfolioHeroImages(savedAppearance.hero_image_url);
+    setPortfolioAppearanceMessage(
+      "Appearance saved. Refresh the portfolio to see the updated theme and hero image.",
+      "success"
+    );
+  } catch (error) {
+    setPortfolioAppearanceMessage(`Could not save the site appearance: ${error.message || error}`, "error");
+  } finally {
+    submitButton.disabled = false;
   }
 }
 
@@ -933,14 +1096,26 @@ async function loadContactRequests() {
   }
 }
 
-function formatMeetingTime(value, timeZone) {
-  const date = new Date(value);
-  if (Number.isNaN(date.valueOf())) return "Time unavailable";
-  return new Intl.DateTimeFormat("en", {
+function formatMeetingSchedule(startValue, endValue, timeZone) {
+  const start = new Date(startValue);
+  const end = new Date(endValue);
+  if (Number.isNaN(start.valueOf()) || Number.isNaN(end.valueOf())) {
+    return { date: "Date unavailable", start: "Time unavailable", end: "Time unavailable" };
+  }
+  const date = new Intl.DateTimeFormat("en", {
     dateStyle: "full",
-    timeStyle: "short",
     timeZone
-  }).format(date);
+  }).format(start);
+  const timeFormatter = new Intl.DateTimeFormat("en", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone
+  });
+  return {
+    date,
+    start: timeFormatter.format(start),
+    end: timeFormatter.format(end)
+  };
 }
 
 function formatMeetingDateTimeInput(value, timeZone) {
@@ -976,6 +1151,50 @@ function renderMeetingBookings(bookings) {
     return;
   }
 
+  const groups = [
+    {
+      title: "Needs your review",
+      statuses: ["pending", "confirming"],
+      bookings: filteredBookings.filter((booking) =>
+        booking.status === "pending" || booking.status === "confirming"
+      )
+    },
+    {
+      title: "Scheduled meetings",
+      statuses: ["confirmed"],
+      bookings: filteredBookings
+        .filter((booking) => booking.status === "confirmed")
+        .sort((a, b) => new Date(a.start_at).valueOf() - new Date(b.start_at).valueOf())
+    },
+    {
+      title: "Completed and declined",
+      statuses: ["completed", "declined"],
+      bookings: filteredBookings.filter((booking) =>
+        booking.status === "completed" || booking.status === "declined"
+      )
+    }
+  ];
+
+  const groupLists = new Map();
+  groups.forEach((group) => {
+    if (!group.bookings.length) return;
+    const section = document.createElement("section");
+    section.className = "admin-meeting-group";
+    const groupHeading = document.createElement("div");
+    groupHeading.className = "admin-meeting-group-heading";
+    const groupTitle = document.createElement("h3");
+    groupTitle.textContent = group.title;
+    const groupCount = document.createElement("span");
+    groupCount.className = "admin-meeting-group-count";
+    groupCount.textContent = String(group.bookings.length);
+    groupHeading.append(groupTitle, groupCount);
+    const groupList = document.createElement("div");
+    groupList.className = "meeting-booking-list";
+    section.append(groupHeading, groupList);
+    meetingBookingList.append(section);
+    group.statuses.forEach((status) => groupLists.set(status, groupList));
+  });
+
   filteredBookings.forEach((booking) => {
     const item = document.createElement("article");
     item.className = "admin-meeting-item";
@@ -1002,16 +1221,54 @@ function renderMeetingBookings(bookings) {
 
     const schedule = document.createElement("div");
     schedule.className = "admin-meeting-schedule";
-    const time = document.createElement("p");
-    time.className = "admin-meeting-time";
-    time.textContent = formatMeetingTime(booking.start_at, booking.timezone);
+    const formattedSchedule = formatMeetingSchedule(
+      booking.start_at,
+      booking.end_at,
+      booking.timezone
+    );
+    const dateField = document.createElement("div");
+    dateField.className = "admin-meeting-schedule-field is-date";
+    const dateLabel = document.createElement("span");
+    dateLabel.className = "admin-meeting-schedule-label";
+    dateLabel.textContent = "Meeting date";
+    const dateValue = document.createElement("strong");
+    dateValue.className = "admin-meeting-schedule-value";
+    dateValue.textContent = formattedSchedule.date;
+    dateField.append(dateLabel, dateValue);
+
+    const startField = document.createElement("div");
+    startField.className = "admin-meeting-schedule-field";
+    const startLabel = document.createElement("span");
+    startLabel.className = "admin-meeting-schedule-label";
+    startLabel.textContent = "Starts";
+    const startValue = document.createElement("strong");
+    startValue.className = "admin-meeting-schedule-value";
+    startValue.textContent = formattedSchedule.start;
+    startField.append(startLabel, startValue);
+
+    const endField = document.createElement("div");
+    endField.className = "admin-meeting-schedule-field";
+    const endLabel = document.createElement("span");
+    endLabel.className = "admin-meeting-schedule-label";
+    endLabel.textContent = "Ends";
+    const endValue = document.createElement("strong");
+    endValue.className = "admin-meeting-schedule-value";
+    endValue.textContent = formattedSchedule.end;
+    endField.append(endLabel, endValue);
+
     const duration = Math.round(
       (new Date(booking.end_at).valueOf() - new Date(booking.start_at).valueOf()) / 60000
     );
-    const meetingDuration = document.createElement("p");
+    const durationField = document.createElement("div");
+    durationField.className = "admin-meeting-schedule-field";
+    const durationLabel = document.createElement("span");
+    durationLabel.className = "admin-meeting-schedule-label";
+    durationLabel.textContent = "Duration / time zone";
+    const meetingDuration = document.createElement("strong");
     meetingDuration.className = "admin-meeting-duration";
     meetingDuration.textContent = `${duration > 0 ? duration : 30} minutes · ${booking.timezone}`;
-    schedule.append(time, meetingDuration);
+    durationField.append(durationLabel, meetingDuration);
+    schedule.append(dateField, startField, endField, durationField);
 
     const serviceDetails = document.createElement("div");
     serviceDetails.className = "admin-meeting-detail";
@@ -1194,7 +1451,7 @@ function renderMeetingBookings(bookings) {
       actions.append(remove);
       item.append(actions);
     }
-    meetingBookingList.append(item);
+    groupLists.get(booking.status).append(item);
   });
 }
 
@@ -1366,7 +1623,8 @@ async function verifyAdmin(session) {
     loadAdsenseSites(),
     loadAdsenseGoogleStatus(),
     loadAdminTestimonials(),
-    loadContactEmailSetting()
+    loadContactEmailSetting(),
+    loadPortfolioAppearanceSettings()
   ]);
   showAdsenseOAuthResult();
 }
@@ -1407,6 +1665,19 @@ meetingStatusFilter.addEventListener("change", () => renderMeetingBookings(meeti
 refreshClientOrdersButton.addEventListener("click", loadClientOrders);
 saveMeetingSettingsButton.addEventListener("click", saveMeetingSettings);
 contactEmailForm.addEventListener("submit", saveContactEmailSetting);
+portfolioAppearanceForm.addEventListener("submit", savePortfolioAppearance);
+portfolioThemeSelect.addEventListener("change", refreshPortfolioHeroPreview);
+portfolioHeroImageSelect.addEventListener("change", refreshPortfolioHeroPreview);
+portfolioHeroImageFile.addEventListener("change", () => {
+  const file = portfolioHeroImageFile.files?.[0];
+  if (!file) {
+    refreshPortfolioHeroPreview();
+    return;
+  }
+  if (portfolioHeroPreviewObjectUrl) URL.revokeObjectURL(portfolioHeroPreviewObjectUrl);
+  portfolioHeroPreviewObjectUrl = URL.createObjectURL(file);
+  portfolioHeroImagePreview.src = portfolioHeroPreviewObjectUrl;
+});
 
 clientOrderForm.addEventListener("submit", async (event) => {
   event.preventDefault();

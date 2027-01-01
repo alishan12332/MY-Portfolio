@@ -1,7 +1,21 @@
+import { applyPortfolioAppearance } from "../lib/portfolio-appearance.js?v=20270102-1";
+
 const feedbackForm = document.querySelector("#feedback-form");
 const feedbackText = document.querySelector("#feedback-text");
 const feedbackSubmitButton = document.querySelector("#feedback-submit-button");
 const feedbackMessage = document.querySelector("#feedback-message");
+
+async function loadPortfolioAppearance() {
+  try {
+    const supabase = window.getPortfolioSupabaseClient?.();
+    if (!supabase) throw new Error("The Supabase client could not load.");
+    await applyPortfolioAppearance(supabase);
+  } catch (error) {
+    console.error("Could not load the public portfolio appearance:", error);
+  }
+}
+
+loadPortfolioAppearance();
 
 function setFeedbackMessage(message, kind = "") {
   feedbackMessage.textContent = message;
