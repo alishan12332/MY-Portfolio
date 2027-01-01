@@ -3,7 +3,8 @@ import test from "node:test";
 import {
   createAvailableSlots,
   isMeetingTimeWithinSchedule,
-  buildClientMeetingEmail
+  buildClientMeetingEmail,
+  parseLocalDateTime
 } from "../supabase/functions/_shared/meeting.js";
 
 const settings = {
@@ -29,16 +30,24 @@ test("creates slots in the configured local timezone", () => {
 });
 
 test("excludes busy calendar intervals", () => {
+  const longerDay = { ...settings, closing_time: "14:00:00" };
   const slots = createAvailableSlots(
-    settings,
-    [{ start: "2026-01-05T04:30:00.000Z", end: "2026-01-05T05:00:00.000Z" }],
+    longerDay,
+    [{ start: "2026-01-05T05:30:00.000Z", end: "2026-01-05T06:00:00.000Z" }],
     new Date("2026-01-05T03:00:00.000Z"),
     1
   );
 
-  assert.deepEqual(slots, [
-    { start: "2026-01-05T04:00:00.000Z", end: "2026-01-05T04:30:00.000Z" }
-  ]);
+  assert.equal(slots[0].start, "2026-01-05T04:00:00.000Z");
+  assert.equal(
+    slots.find((slot) => new Date(slot.start).valueOf() > Date.parse("2026-01-05T06:00:00.000Z")).start,
+    "2026-01-05T07:00:00.000Z"
+  );
+  assert.ok(!slots.some((slot) => {
+    const start = new Date(slot.start).valueOf();
+    return start > Date.parse("2026-01-05T04:00:00.000Z")
+      && start < Date.parse("2026-01-05T07:00:00.000Z");
+  }));
 });
 
 test("skips weekends and moves to the next configured workday", () => {
@@ -68,6 +77,29 @@ test("accepts only aligned slots during configured work hours", () => {
     "2026-01-10T04:00:00.000Z",
     "2026-01-10T04:30:00.000Z"
   ), false);
+});
+
+test("supports longer individual meetings while preserving the normal start-time grid", () => {
+  assert.equal(isMeetingTimeWithinSchedule(
+    settings,
+    "2026-01-05T04:00:00.000Z",
+    "2026-01-05T05:00:00.000Z",
+    60
+  ), true);
+  assert.equal(isMeetingTimeWithinSchedule(
+    settings,
+    "2026-01-05T04:00:00.000Z",
+    "2026-01-05T05:30:00.000Z",
+    90
+  ), false);
+});
+
+test("parses admin-selected local meeting times in the configured timezone", () => {
+  assert.equal(
+    parseLocalDateTime("2026-01-05T09:00", "Asia/Karachi").toISOString(),
+    "2026-01-05T04:00:00.000Z"
+  );
+  assert.equal(parseLocalDateTime("2026-02-30T09:00", "Asia/Karachi"), null);
 });
 
 test("includes the environment WhatsApp contact only in confirmed meeting emails", () => {

@@ -943,6 +943,21 @@ function formatMeetingTime(value, timeZone) {
   }).format(date);
 }
 
+function formatMeetingDateTimeInput(value, timeZone) {
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) return "";
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date).map((part) => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
 function renderMeetingBookings(bookings) {
   meetingBookingList.replaceChildren();
   const filteredBookings = filterMeetingBookings(
@@ -966,46 +981,58 @@ function renderMeetingBookings(bookings) {
     item.className = "admin-meeting-item";
     const heading = document.createElement("div");
     heading.className = "admin-meeting-heading";
+    const client = document.createElement("div");
+    client.className = "admin-meeting-client";
     const title = document.createElement("h3");
     title.textContent = booking.name;
     const status = document.createElement("span");
     const isScheduled = booking.status === "confirmed" && booking.client_confirmation_status === "sent";
     status.className = `admin-meeting-status${isScheduled || booking.status === "completed" ? " is-completed" : ""}`;
     status.textContent = getMeetingStatusLabel(booking);
-    heading.append(title, status);
-
-    const time = document.createElement("p");
-    time.className = "admin-meeting-time";
-    time.textContent = formatMeetingTime(booking.start_at, booking.timezone);
-    const service = document.createElement("p");
-    service.className = "admin-meeting-service";
-    service.textContent = booking.service;
     const email = document.createElement("a");
     email.className = "admin-request-email";
     email.href = `mailto:${booking.email}`;
     email.textContent = booking.email;
     const reply = document.createElement("a");
-    reply.className = "admin-inbox-reply";
+    reply.className = "admin-inbox-reply admin-meeting-reply";
     reply.href = `mailto:${booking.email}?subject=${encodeURIComponent(`Re: ${booking.service} meeting`)}`;
-    reply.textContent = "Reply by email";
+    reply.textContent = "Email client";
+    client.append(title, email, reply);
+    heading.append(client, status);
+
+    const schedule = document.createElement("div");
+    schedule.className = "admin-meeting-schedule";
+    const time = document.createElement("p");
+    time.className = "admin-meeting-time";
+    time.textContent = formatMeetingTime(booking.start_at, booking.timezone);
+    const duration = Math.round(
+      (new Date(booking.end_at).valueOf() - new Date(booking.start_at).valueOf()) / 60000
+    );
+    const meetingDuration = document.createElement("p");
+    meetingDuration.className = "admin-meeting-duration";
+    meetingDuration.textContent = `${duration > 0 ? duration : 30} minutes · ${booking.timezone}`;
+    schedule.append(time, meetingDuration);
+
+    const serviceDetails = document.createElement("div");
+    serviceDetails.className = "admin-meeting-detail";
+    const serviceLabel = document.createElement("span");
+    serviceLabel.className = "admin-meeting-label";
+    serviceLabel.textContent = "Service";
+    const service = document.createElement("p");
+    service.className = "admin-meeting-service";
+    service.textContent = booking.service;
+    serviceDetails.append(serviceLabel, service);
+
+    const project = document.createElement("div");
+    project.className = "admin-meeting-project";
+    const projectLabel = document.createElement("span");
+    projectLabel.className = "admin-meeting-label";
+    projectLabel.textContent = "Project brief";
     const summary = document.createElement("p");
     summary.className = "admin-meeting-summary";
     summary.textContent = booking.project_summary;
-    item.append(heading, time);
-
-    if (canDeleteCompletedMeeting(booking)) {
-      const actions = document.createElement("div");
-      actions.className = "admin-meeting-actions";
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "admin-delete-button";
-      remove.textContent = "Delete completed meeting";
-      remove.addEventListener("click", () => reviewMeeting(booking, "delete"));
-      actions.append(remove);
-      item.append(actions);
-    }
-
-    item.append(service, email, reply, summary);
+    project.append(projectLabel, summary);
+    item.append(heading, schedule, serviceDetails, project);
 
     if (booking.meeting_url) {
       const meetingLink = document.createElement("a");
@@ -1017,6 +1044,8 @@ function renderMeetingBookings(bookings) {
       item.append(meetingLink);
     }
 
+    const notifications = document.createElement("div");
+    notifications.className = "admin-meeting-notifications";
     const adminNotification = document.createElement("p");
     adminNotification.className = `admin-notification-status is-${booking.admin_notification_status}`;
     adminNotification.textContent = booking.admin_notification_status === "sent"
@@ -1024,7 +1053,6 @@ function renderMeetingBookings(bookings) {
       : booking.admin_notification_status === "failed"
         ? `Admin email failed: ${booking.admin_notification_error || "check Supabase function logs"}`
         : "Admin email pending";
-    item.append(adminNotification);
 
     const clientNotification = document.createElement("p");
     clientNotification.className = `admin-notification-status is-${booking.client_confirmation_status}`;
@@ -1037,15 +1065,87 @@ function renderMeetingBookings(bookings) {
         : booking.status === "pending"
           ? "Client email will be sent after admin confirmation"
           : "Client email pending";
-    item.append(clientNotification);
+    notifications.append(adminNotification, clientNotification);
+    item.append(notifications);
 
+    let hasUnsavedScheduleChanges = false;
+    let confirmButton;
     if (booking.status === "pending") {
+      const editor = document.createElement("details");
+      editor.className = "admin-meeting-editor";
+      const editorTitle = document.createElement("summary");
+      editorTitle.textContent = "Change date, time or duration";
+      const editorFields = document.createElement("div");
+      editorFields.className = "admin-meeting-editor-fields";
+      const startLabel = document.createElement("label");
+      startLabel.className = "admin-meeting-field";
+      startLabel.textContent = `Date and time (${booking.timezone})`;
+      const startInput = document.createElement("input");
+      startInput.type = "datetime-local";
+      startInput.required = true;
+      startInput.step = "900";
+      startInput.value = formatMeetingDateTimeInput(booking.start_at, booking.timezone);
+      startLabel.append(startInput);
+      const durationLabel = document.createElement("label");
+      durationLabel.className = "admin-meeting-field";
+      durationLabel.textContent = "Meeting duration";
+      const durationSelect = document.createElement("select");
+      const currentDuration = duration > 0 ? duration : 30;
+      const originalStart = startInput.value;
+      for (let minutes = 15; minutes <= 120; minutes += 15) {
+        const option = document.createElement("option");
+        option.value = String(minutes);
+        option.textContent = `${minutes} minutes`;
+        option.selected = minutes === currentDuration;
+        durationSelect.append(option);
+      }
+      if (currentDuration > 120 || currentDuration % 15 !== 0) {
+        const option = document.createElement("option");
+        option.value = String(currentDuration);
+        option.textContent = `${currentDuration} minutes (current)`;
+        option.selected = true;
+        durationSelect.append(option);
+      }
+      durationLabel.append(durationSelect);
+      const updateUnsavedScheduleState = () => {
+        hasUnsavedScheduleChanges =
+          startInput.value !== originalStart || Number(durationSelect.value) !== currentDuration;
+        if (confirmButton) {
+          confirmButton.disabled = hasUnsavedScheduleChanges;
+          confirmButton.title = hasUnsavedScheduleChanges
+            ? "Save schedule changes before confirming."
+            : "";
+        }
+      };
+      startInput.addEventListener("input", updateUnsavedScheduleState);
+      durationSelect.addEventListener("change", updateUnsavedScheduleState);
+      editorFields.append(startLabel, durationLabel);
+      const editorHelp = document.createElement("p");
+      editorHelp.className = "admin-meeting-editor-help";
+      editorHelp.textContent = `A 60-minute gap is kept between meetings. The request stays pending until you confirm it.`;
+      const saveSchedule = document.createElement("button");
+      saveSchedule.type = "button";
+      saveSchedule.className = "admin-request-open";
+      saveSchedule.textContent = "Save schedule";
+      saveSchedule.addEventListener("click", () => {
+        if (!startInput.reportValidity()) return;
+        reviewMeeting(booking, "reschedule", {
+          start_local: startInput.value,
+          duration_minutes: Number(durationSelect.value)
+        });
+      });
+      editor.append(editorTitle, editorFields, editorHelp, saveSchedule);
+      item.append(editor);
+
       const actions = document.createElement("div");
       actions.className = "admin-meeting-actions";
       const confirm = document.createElement("button");
       confirm.type = "button";
       confirm.className = "admin-request-open";
-      confirm.textContent = "Confirm and email client";
+      confirm.textContent = "Confirm & email client";
+      confirmButton = confirm;
+      confirm.disabled = hasUnsavedScheduleChanges;
+      confirm.title = hasUnsavedScheduleChanges ? "Save schedule changes before confirming." : "";
       confirm.addEventListener("click", () => reviewMeeting(booking, "confirm"));
       const decline = document.createElement("button");
       decline.type = "button";
@@ -1065,16 +1165,34 @@ function renderMeetingBookings(bookings) {
       resend.className = "admin-request-open";
       resend.textContent = "Resend client email";
       resend.addEventListener("click", () => reviewMeeting(booking, "resend"));
-      item.append(resend);
+      const actions = document.createElement("div");
+      actions.className = "admin-meeting-actions";
+      actions.append(resend);
+      item.append(actions);
     }
 
     if (booking.status === "confirmed") {
+      const actions = document.createElement("div");
+      actions.className = "admin-meeting-actions";
       const complete = document.createElement("button");
       complete.type = "button";
       complete.className = "admin-request-open";
       complete.textContent = "Mark meeting complete";
       complete.addEventListener("click", () => reviewMeeting(booking, "complete"));
-      item.append(complete);
+      actions.append(complete);
+      item.append(actions);
+    }
+
+    if (canDeleteCompletedMeeting(booking)) {
+      const actions = document.createElement("div");
+      actions.className = "admin-meeting-actions";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "admin-delete-button";
+      remove.textContent = "Delete completed meeting";
+      remove.addEventListener("click", () => reviewMeeting(booking, "delete"));
+      actions.append(remove);
+      item.append(actions);
     }
     meetingBookingList.append(item);
   });
@@ -1124,7 +1242,7 @@ async function loadMeetingSettings() {
     const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const days = data.weekdays.map((day) => dayNames[day - 1]).filter(Boolean).join(", ");
     meetingScheduleSummary.textContent =
-      `${days}, ${data.opening_time.slice(0, 5)}-${data.closing_time.slice(0, 5)} ${data.timezone}, ${data.slot_minutes}-minute meetings.`;
+      `${days}, ${data.opening_time.slice(0, 5)}-${data.closing_time.slice(0, 5)} ${data.timezone}, ${data.slot_minutes}-minute meetings, with a 60-minute gap between meetings.`;
     meetingSettingsStatus.textContent = "Schedule is ready. Configure Google Calendar and email secrets before enabling.";
     meetingSettingsStatus.dataset.kind = "";
   } catch (error) {
@@ -1159,25 +1277,24 @@ async function saveMeetingSettings() {
   }
 }
 
-async function reviewMeeting(booking, action) {
+async function reviewMeeting(booking, action, changes = {}) {
   if (action === "delete" && !window.confirm(
     "Delete this completed meeting from the admin list? Its Google Calendar event will remain."
   )) {
     return;
   }
 
-  setMeetingBookingsMessage(
-    action === "confirm"
-      ? "Confirming meeting and emailing the client..."
-      : action === "delete"
-        ? "Deleting completed meeting..."
-        : "Updating meeting request..."
-  );
+  const progressMessages = {
+    confirm: "Confirming meeting and emailing the client...",
+    reschedule: "Checking availability and saving the new schedule...",
+    delete: "Deleting completed meeting..."
+  };
+  setMeetingBookingsMessage(progressMessages[action] || "Updating meeting request...");
   let finalMessage;
   let finalKind = "";
   try {
     const { data, error } = await adminSupabase.functions.invoke("meeting-confirm", {
-      body: { id: booking.id, action }
+      body: { id: booking.id, action, ...changes }
     });
     if (error) {
       let message = error.message || "The meeting request could not be updated.";
@@ -1191,15 +1308,20 @@ async function reviewMeeting(booking, action) {
       }
       throw new Error(message);
     }
-    finalMessage = action === "delete"
-      ? "Completed meeting deleted from the admin list. Its Google Calendar event was left unchanged."
-      : data?.client_notified === false
-        ? "Meeting status updated, but the client email failed. Check the notification status and retry."
-        : action === "confirm"
-          ? "Meeting confirmed and client email sent."
-          : action === "decline"
-            ? "Request declined and the client was notified."
-            : "Meeting updated.";
+    if (action === "delete") {
+      finalMessage = "Completed meeting deleted from the admin list. Its Google Calendar event was left unchanged.";
+    } else if (data?.client_notified === false) {
+      finalMessage = "Meeting status updated, but the client email failed. Check the notification status and retry.";
+    } else if (action === "confirm") {
+      finalMessage = "Meeting confirmed and client email sent.";
+    } else if (action === "decline") {
+      finalMessage = "Request declined and the client was notified.";
+    } else if (action === "reschedule") {
+      finalMessage = "Schedule saved. The meeting request is still pending your confirmation.";
+      finalKind = "success";
+    } else {
+      finalMessage = "Meeting updated.";
+    }
   } catch (error) {
     finalMessage = error.message || "The meeting request could not be updated.";
     finalKind = "error";

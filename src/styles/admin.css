@@ -1472,8 +1472,8 @@
 
 .admin-meeting-item {
   display: grid;
-  gap: 8px;
-  padding: 18px;
+  gap: 14px;
+  padding: 20px;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   background: #ffffff;
@@ -1481,18 +1481,28 @@
 
 .admin-meeting-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
 }
 
+.admin-meeting-client {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
 .admin-meeting-heading h3 {
+  grid-column: 1 / -1;
   margin: 0;
   color: #172033;
-  font-size: 15px;
+  font-size: 17px;
 }
 
 .admin-meeting-status {
+  flex: 0 0 auto;
   border-radius: 999px;
   padding: 4px 9px;
   color: #1d4ed8;
@@ -1510,6 +1520,8 @@
 .admin-meeting-time,
 .admin-meeting-service,
 .admin-meeting-summary,
+.admin-meeting-duration,
+.admin-meeting-editor-help,
 .admin-notification-status {
   margin: 0;
   color: #526176;
@@ -1520,7 +1532,142 @@
 
 .admin-meeting-time {
   color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.admin-meeting-schedule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #f5f9ff;
+}
+
+.admin-meeting-duration {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 5px 9px;
+  color: #334155;
+  background: #ffffff;
   font-weight: 700;
+}
+
+.admin-meeting-detail,
+.admin-meeting-project {
+  display: grid;
+  gap: 5px;
+}
+
+.admin-meeting-label {
+  color: #778499;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-meeting-project {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.admin-meeting-reply {
+  min-height: 30px;
+  padding: 0 9px;
+  white-space: nowrap;
+}
+
+.admin-meeting-notifications {
+  display: grid;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1px solid #edf1f7;
+}
+
+.admin-meeting-notifications .admin-notification-status {
+  width: fit-content;
+  border-radius: 7px;
+  padding: 6px 9px;
+  background: #f8fafc;
+}
+
+.admin-meeting-notifications .admin-notification-status.is-failed {
+  background: #fff5f4;
+}
+
+.admin-meeting-notifications .admin-notification-status.is-sent {
+  background: #f1faf3;
+}
+
+.admin-meeting-editor {
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+.admin-meeting-editor > summary {
+  color: #334155;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.admin-meeting-editor-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.45fr);
+  gap: 12px;
+  margin: 14px 0 8px;
+}
+
+.admin-meeting-field {
+  display: grid;
+  gap: 6px;
+  color: #526176;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-meeting-field input,
+.admin-meeting-field select {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #d6deea;
+  border-radius: 8px;
+  padding: 0 10px;
+  color: #172033;
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.admin-meeting-editor-help {
+  margin: 0 0 10px;
+}
+
+.admin-meeting-actions {
+  padding-top: 12px;
+  border-top: 1px solid #edf1f7;
+}
+
+.admin-meeting-actions .admin-request-open {
+  color: #ffffff;
+  border-color: #2563eb;
+  background: #2563eb;
+}
+
+.admin-meeting-actions .admin-request-open:hover {
+  background: #1d4ed8;
+}
+
+.admin-meeting-actions .admin-request-open:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .admin-notification-status.is-failed {
@@ -2097,5 +2244,28 @@
     flex-basis: 36px;
     border-radius: 11px;
     font-size: 18px;
+  }
+
+  .admin-meeting-item {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .admin-meeting-heading {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .admin-meeting-schedule {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-meeting-editor-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-meeting-actions > button {
+    flex: 1 1 100%;
   }
 }

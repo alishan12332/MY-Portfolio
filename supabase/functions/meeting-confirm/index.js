@@ -6,7 +6,9 @@ import {
   deleteCalendarEvent,
   getMeetingSettings,
   isMeetingTimeAvailable,
+  isMeetingTimeWithinSchedule,
   jsonResponse,
+  parseLocalDateTime,
   sendAdminNotification,
   sendClientMeetingEmail,
   supabaseRequest
@@ -65,7 +67,15 @@ async function approveMeeting(env, booking, settings, headers) {
     booking.end_at,
     booking.id
   )) {
-    const alternatives = await availableMeetingSlots(env, settings, new Date(), booking.id);
+    const durationMinutes =
+      (new Date(booking.end_at).valueOf() - new Date(booking.start_at).valueOf()) / 60000;
+    const alternatives = await availableMeetingSlots(
+      env,
+      settings,
+      new Date(),
+      booking.id,
+      durationMinutes
+    );
     if (alternatives.length) {
       const next = alternatives[0];
       const updated = await updateBooking(env, booking.id, {
@@ -180,12 +190,54 @@ Deno.serve(async (request) => {
     if (typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) {
       return jsonResponse({ error: "A valid meeting request ID is required." }, 400, headers);
     }
-    if (!["confirm", "decline", "resend", "complete", "delete"].includes(body.action)) {
-      return jsonResponse({ error: "Choose confirm, decline, resend, complete, or delete." }, 400, headers);
+    if (!["confirm", "decline", "resend", "complete", "delete", "reschedule"].includes(body.action)) {
+      return jsonResponse({ error: "Choose confirm, decline, resend, complete, delete, or reschedule." }, 400, headers);
     }
 
     const booking = await getBooking(env, body.id);
     if (!booking) return jsonResponse({ error: "Meeting request not found." }, 404, headers);
+
+    if (body.action === "reschedule") {
+      if (booking.status !== "pending") {
+        return jsonResponse({ error: "Only pending meeting requests can be rescheduled." }, 409, headers);
+      }
+      const settings = await getMeetingSettings(env);
+      if (!settings) return jsonResponse({ error: "Meeting schedule is not configured." }, 503, headers);
+
+      const start = parseLocalDateTime(body.start_local, settings.timezone);
+      const durationMinutes = Number(body.duration_minutes);
+      if (!start || !Number.isInteger(durationMinutes) || durationMinutes < 15
+        || durationMinutes > 120) {
+        return jsonResponse({ error: "Choose a valid date, time, and duration between 15 and 120 minutes." }, 400, headers);
+      }
+      const end = new Date(start.valueOf() + durationMinutes * 60000);
+      const schedulingHorizon = Date.now() + 30 * 86400000;
+      if (start.valueOf() <= Date.now()) {
+        return jsonResponse({ error: "Choose a future meeting time." }, 400, headers);
+      }
+      if (start.valueOf() > schedulingHorizon) {
+        return jsonResponse({ error: "Choose a time within the next 30 days." }, 400, headers);
+      }
+      if (!isMeetingTimeWithinSchedule(settings, start, end, durationMinutes)) {
+        return jsonResponse({
+          error: `Choose a start time during the configured business hours, on an offered ${settings.slot_minutes}-minute time boundary, with the full meeting duration before closing.`
+        }, 400, headers);
+      }
+      if (!await isMeetingTimeAvailable(env, settings, start, end, booking.id)) {
+        return jsonResponse({
+          error: "That time does not leave the required one-hour gap from another meeting. Choose another available time."
+        }, 409, headers);
+      }
+      const updated = await updateBooking(env, booking.id, {
+        start_at: start.toISOString(),
+        end_at: end.toISOString(),
+        timezone: settings.timezone
+      }, "pending");
+      if (!updated) {
+        return jsonResponse({ error: "This meeting request was updated by another admin. Refresh and try again." }, 409, headers);
+      }
+      return jsonResponse({ booking: updated }, 200, headers);
+    }
 
     if (body.action === "resend") {
       if (booking.status !== "confirmed") {

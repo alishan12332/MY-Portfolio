@@ -3,6 +3,7 @@ import { getWhatsAppContact } from "./whatsapp.js";
 
 let cachedToken;
 let cachedTokenExpiresAt = 0;
+export const MEETING_BUFFER_MINUTES = 60;
 
 export function corsHeaders(request, env) {
   const origin = request.headers.get("origin");
@@ -197,7 +198,14 @@ export async function createCalendarEvent(env, booking, settings) {
   );
   const event = await response.json();
   if (!response.ok || !event.id) {
-    throw new Error("Could not create the Google Calendar event.");
+    const googleError = event.error || {};
+    console.error("Google Calendar event creation failed:", {
+      httpStatus: response.status,
+      status: googleError.status || null,
+      message: googleError.message || "No event ID was returned."
+    });
+    const detail = googleError.message ? ` ${googleError.message}` : "";
+    throw new Error(`Could not create the Google Calendar event (${response.status}).${detail}`);
   }
   let meetingUrl = event.hangoutLink || event.conferenceData?.entryPoints?.find(
     (entry) => entry.entryPointType === "video"
@@ -269,13 +277,41 @@ export function localDateTimeToUtc(year, month, day, hour, minute, timeZone) {
   return new Date(timestamp);
 }
 
+export function parseLocalDateTime(value, timeZone) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value || "");
+  if (!match) return null;
+  const [year, month, day, hour, minute] = match.slice(1).map(Number);
+  const date = localDateTimeToUtc(year, month, day, hour, minute, timeZone);
+  const local = zonedParts(date, timeZone);
+  return Number(local.year) === year
+    && Number(local.month) === month
+    && Number(local.day) === day
+    && Number(local.hour) === hour
+    && Number(local.minute) === minute
+    ? date
+    : null;
+}
+
 function minutesOfDay(time) {
   const match = /^(\d{2}):(\d{2})/.exec(time || "");
   if (!match) throw new Error("The configured meeting hours are invalid.");
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
-export function createAvailableSlots(settings, busyTimes, now = new Date(), daysAhead = 30) {
+function overlapsWithMeetingBuffer(start, end, period) {
+  const buffer = MEETING_BUFFER_MINUTES * 60000;
+  const periodStart = new Date(period.start).valueOf() - buffer;
+  const periodEnd = new Date(period.end).valueOf() + buffer;
+  return start.valueOf() < periodEnd && end.valueOf() > periodStart;
+}
+
+export function createAvailableSlots(
+  settings,
+  busyTimes,
+  now = new Date(),
+  daysAhead = 30,
+  durationMinutes = Number(settings.slot_minutes)
+) {
   const timeZone = settings.timezone;
   const localNow = zonedParts(now, timeZone);
   const firstDay = Date.UTC(Number(localNow.year), Number(localNow.month) - 1, Number(localNow.day));
@@ -297,7 +333,7 @@ export function createAvailableSlots(settings, busyTimes, now = new Date(), days
     const weekday = date.getUTCDay() || 7;
     if (!weekdays.has(weekday)) continue;
 
-    for (let minuteOfDay = opening; minuteOfDay + slotMinutes <= closing; minuteOfDay += slotMinutes) {
+    for (let minuteOfDay = opening; minuteOfDay + durationMinutes <= closing; minuteOfDay += slotMinutes) {
       const start = localDateTimeToUtc(
         year,
         month,
@@ -306,8 +342,8 @@ export function createAvailableSlots(settings, busyTimes, now = new Date(), days
         minuteOfDay % 60,
         timeZone
       );
-      const end = new Date(start.valueOf() + slotMinutes * 60000);
-      if (start <= now || busy.some((period) => start.valueOf() < period.end && end.valueOf() > period.start)) {
+      const end = new Date(start.valueOf() + durationMinutes * 60000);
+      if (start <= now || busy.some((period) => overlapsWithMeetingBuffer(start, end, period))) {
         continue;
       }
       slots.push({ start: start.toISOString(), end: end.toISOString() });
@@ -317,17 +353,23 @@ export function createAvailableSlots(settings, busyTimes, now = new Date(), days
 }
 
 export async function getActiveMeetingTimes(env, start, end, excludeBookingId) {
+  const buffer = MEETING_BUFFER_MINUTES * 60000;
   const params = new URLSearchParams({
     select: "start_at,end_at",
     status: "in.(pending,confirming,confirmed)",
-    start_at: `lt.${end.toISOString()}`,
-    end_at: `gt.${start.toISOString()}`
+    start_at: `lt.${new Date(end.valueOf() + buffer).toISOString()}`,
+    end_at: `gt.${new Date(start.valueOf() - buffer).toISOString()}`
   });
   if (excludeBookingId) params.set("id", `neq.${excludeBookingId}`);
   return await supabaseRequest(env, `meeting_bookings?${params.toString()}`);
 }
 
-export function isMeetingTimeWithinSchedule(settings, start, end) {
+export function isMeetingTimeWithinSchedule(
+  settings,
+  start,
+  end,
+  durationMinutes = Number(settings.slot_minutes)
+) {
   const startDate = new Date(start);
   const endDate = new Date(end);
   if (!Number.isFinite(startDate.valueOf()) || !Number.isFinite(endDate.valueOf()) || endDate <= startDate) {
@@ -357,18 +399,27 @@ export function isMeetingTimeWithinSchedule(settings, start, end) {
   return localStart.valueOf() === startDate.valueOf()
     && minuteOfDay >= opening
     && (minuteOfDay - opening) % slotMinutes === 0
-    && minuteOfDay + slotMinutes <= closing
-    && endDate.valueOf() - startDate.valueOf() === slotMinutes * 60000;
+    && minuteOfDay + durationMinutes <= closing
+    && endDate.valueOf() - startDate.valueOf() === durationMinutes * 60000;
 }
 
 export async function isMeetingTimeAvailable(env, settings, start, end, excludeBookingId) {
   const startDate = new Date(start);
   const endDate = new Date(end);
-  if (startDate <= new Date() || !isMeetingTimeWithinSchedule(settings, startDate, endDate)) {
+  const durationMinutes = (endDate.valueOf() - startDate.valueOf()) / 60000;
+  if (
+    startDate <= new Date()
+    || !isMeetingTimeWithinSchedule(settings, startDate, endDate, durationMinutes)
+  ) {
     return false;
   }
+  const buffer = MEETING_BUFFER_MINUTES * 60000;
   const [calendarBusy, activeMeetings] = await Promise.all([
-    getCalendarBusyTimes(env, startDate, endDate),
+    getCalendarBusyTimes(
+      env,
+      new Date(startDate.valueOf() - buffer),
+      new Date(endDate.valueOf() + buffer)
+    ),
     getActiveMeetingTimes(env, startDate, endDate, excludeBookingId)
   ]);
   const busy = [
@@ -378,17 +429,21 @@ export async function isMeetingTimeAvailable(env, settings, start, end, excludeB
       end: meeting.end_at
     }))
   ];
-  return !busy.some((period) =>
-    startDate.valueOf() < new Date(period.end).valueOf()
-    && endDate.valueOf() > new Date(period.start).valueOf()
-  );
+  return !busy.some((period) => overlapsWithMeetingBuffer(startDate, endDate, period));
 }
 
-export async function availableMeetingSlots(env, settings, now = new Date(), excludeBookingId) {
-  const horizon = new Date(now.valueOf() + 30 * 86400000);
+export async function availableMeetingSlots(
+  env,
+  settings,
+  now = new Date(),
+  excludeBookingId,
+  durationMinutes = Number(settings.slot_minutes)
+) {
+  const buffer = MEETING_BUFFER_MINUTES * 60000;
+  const horizon = new Date(now.valueOf() + 30 * 86400000 + buffer);
   const [calendarBusy, activeMeetings] = await Promise.all([
-    getCalendarBusyTimes(env, now, horizon),
-    getActiveMeetingTimes(env, now, horizon, excludeBookingId)
+    getCalendarBusyTimes(env, new Date(now.valueOf() - buffer), horizon),
+    getActiveMeetingTimes(env, new Date(now.valueOf() - buffer), horizon, excludeBookingId)
   ]);
   const busy = [
     ...calendarBusy,
@@ -397,7 +452,7 @@ export async function availableMeetingSlots(env, settings, now = new Date(), exc
       end: meeting.end_at
     }))
   ];
-  return createAvailableSlots(settings, busy, now, 30).slice(0, 8);
+  return createAvailableSlots(settings, busy, now, 30, durationMinutes).slice(0, 8);
 }
 
 export async function sendAdminNotification(env, booking, settings) {
