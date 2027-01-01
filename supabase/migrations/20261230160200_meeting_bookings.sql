@@ -20,6 +20,7 @@ alter table public.meeting_settings enable row level security;
 revoke all on public.meeting_settings from public;
 grant select on public.meeting_settings to anon, authenticated;
 grant update on public.meeting_settings to authenticated;
+grant select on public.meeting_settings to service_role;
 
 drop policy if exists "Meeting schedule is public" on public.meeting_settings;
 create policy "Meeting schedule is public"
@@ -67,6 +68,7 @@ create index if not exists meeting_bookings_start_at_idx
 alter table public.meeting_bookings enable row level security;
 revoke all on public.meeting_bookings from public, anon, authenticated;
 grant select on public.meeting_bookings to authenticated;
+grant select, insert, update, delete on public.meeting_bookings to service_role;
 
 drop policy if exists "Admins can view meeting bookings" on public.meeting_bookings;
 create policy "Admins can view meeting bookings"

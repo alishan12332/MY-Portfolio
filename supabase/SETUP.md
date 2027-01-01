@@ -8,16 +8,17 @@ The portfolio uses Supabase for project records, admin email/password sign-in, a
 2. Open **SQL Editor** and run `supabase/migrations/20261230160000_schema.sql`. This creates the projects table, public read/admin-only write policies, image bucket, and current portfolio projects.
 3. Run `supabase/migrations/20261230160100_contact_requests.sql` to create the private contact-request table and its row-level security policies. Re-run it after updating the project to add the contact-email delivery status fields and grant the Edge Function service role access to update delivery state and delete replied requests.
 4. Run `supabase/migrations/20261230160200_meeting_bookings.sql` to create the meeting schedule and private client-booking tables.
-5. Run `supabase/migrations/20261231120000_project_adsense_category.sql` to enable AdSense readiness as a project category on existing databases.
-6. Run `supabase/migrations/20261231121500_adsense_approved_sites.sql` to enable the private AdSense site tracker and its public aggregate count.
-7. Run `supabase/migrations/20261231122500_client_testimonials.sql` to enable admin-managed client testimonials.
-8. Run `supabase/migrations/20261231123500_client_handover_feedback.sql` to enable client orders and secure, one-time feedback requests.
-9. Run `supabase/migrations/20261231124500_adsense_google_sync.sql` to enable secure Google AdSense authorization and status syncing.
-10. Run `supabase/migrations/20261231145500_adsense_google_ready_count.sql` to count only Google-synced sites whose actual status is Ready.
-11. Run `supabase/migrations/20261231150000_public_contact_email.sql` to configure the public contact email setting.
-12. In **Authentication → Settings**, turn off public sign-ups.
-13. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
-14. In SQL Editor, allow that account to manage projects:
+5. Run `supabase/migrations/20270101100000_meeting_service_role_permissions.sql` to grant the meeting Edge Functions access to read settings and manage bookings.
+6. Run `supabase/migrations/20261231120000_project_adsense_category.sql` to enable AdSense readiness as a project category on existing databases.
+7. Run `supabase/migrations/20261231121500_adsense_approved_sites.sql` to enable the private AdSense site tracker and its public aggregate count.
+8. Run `supabase/migrations/20261231122500_client_testimonials.sql` to enable admin-managed client testimonials.
+9. Run `supabase/migrations/20261231123500_client_handover_feedback.sql` to enable client orders and secure, one-time feedback requests.
+10. Run `supabase/migrations/20261231124500_adsense_google_sync.sql` to enable secure Google AdSense authorization and status syncing.
+11. Run `supabase/migrations/20261231145500_adsense_google_ready_count.sql` to count only Google-synced sites whose actual status is Ready.
+12. Run `supabase/migrations/20261231150000_public_contact_email.sql` to configure the public contact email setting.
+13. In **Authentication → Settings**, turn off public sign-ups.
+14. In **Authentication → Users**, add an admin user with the footer email `haseebahmadkharal7@gmail.com` and set its password directly in Supabase.
+15. In SQL Editor, allow that account to manage projects:
 
    ```sql
    insert into public.portfolio_admins (user_id)
