@@ -93,6 +93,7 @@ if (target === "portfolio") {
     ["src/admin/adsense-site-cards.js", "src/admin/adsense-site-cards.js"],
     ["src/admin/adsense-sites-page.js", "src/admin/adsense-sites-page.js"],
     ["src/lib/adsense-sites.js", "src/lib/adsense-sites.js"],
+    ["src/lib/admin-inbox.js", "src/lib/admin-inbox.js"],
     ["src/lib/contact-email.js", "src/lib/contact-email.js"],
     ["src/lib/meeting-metrics.js", "src/lib/meeting-metrics.js"],
     ["src/styles/styles.css", "src/styles/styles.css"],

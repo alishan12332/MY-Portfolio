@@ -463,6 +463,39 @@
   overflow-wrap: anywhere;
 }
 
+.admin-inbox-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.55fr);
+  gap: 12px;
+  margin: 4px 0 10px;
+}
+
+.admin-inbox-summary {
+  min-height: 18px;
+  margin: 0 0 10px;
+  color: #778499;
+  font-size: 12px;
+}
+
+.admin-inbox-reply {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  padding: 0 11px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-inbox-reply:hover {
+  background: #dbeafe;
+}
+
 .admin-request-body {
   margin: 12px 0 0;
   color: #475569;
@@ -1771,7 +1804,7 @@
 
 .clients-overview-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -1812,6 +1845,11 @@
   background: #f0fdf4;
 }
 
+.clients-stat-icon.is-indigo {
+  color: #4f46e5;
+  background: #eef2ff;
+}
+
 .clients-stat-card > div {
   display: grid;
   gap: 3px;
@@ -1831,7 +1869,7 @@
 
 @media (max-width: 760px) {
   .clients-overview-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
@@ -1841,6 +1879,14 @@
 }
 
 @media (max-width: 560px) {
+  .admin-inbox-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .clients-overview-stats {
+    grid-template-columns: 1fr;
+  }
+
   .clients-overview-heading {
     flex-direction: column;
   }

@@ -11,6 +11,10 @@ import {
 } from "../lib/adsense-sites.js?v=20261231-1";
 import { createAdsenseSiteCard } from "./adsense-site-cards.js?v=20261231-1";
 import { normalizeContactEmail } from "../lib/contact-email.js?v=20261231-1";
+import {
+  filterContactRequests,
+  filterMeetingBookings
+} from "../lib/admin-inbox.js?v=20270101-1";
 
 const adminConfig = window.PORTFOLIO_SUPABASE_CONFIG;
 const adminMessage = document.querySelector("#admin-message");
@@ -33,6 +37,9 @@ const clearTestimonialFormButton = document.querySelector("#clear-testimonial-fo
 const requestList = document.querySelector("#admin-request-list");
 const requestMessage = document.querySelector("#admin-request-message");
 const refreshRequestsButton = document.querySelector("#refresh-requests-button");
+const requestSearch = document.querySelector("#request-search");
+const requestStatusFilter = document.querySelector("#request-status-filter");
+const requestResultsSummary = document.querySelector("#request-results-summary");
 const requestDetailsDialog = document.querySelector("#request-details-dialog");
 const emailSentToast = document.querySelector("#email-sent-toast");
 const emailSentToastMessage = document.querySelector("#email-sent-toast-message");
@@ -40,6 +47,7 @@ const emailSentToastClose = document.querySelector("#email-sent-toast-close");
 const clientContactCount = document.querySelector("#clients-contact-count");
 const clientPendingReviewsCount = document.querySelector("#clients-pending-reviews-count");
 const clientScheduledMeetingsCount = document.querySelector("#clients-scheduled-meetings-count");
+const clientProjectCount = document.querySelector("#clients-project-count");
 const clientOrderForm = document.querySelector("#client-order-form");
 const clientOrderList = document.querySelector("#client-order-list");
 const clientOrdersMessage = document.querySelector("#client-orders-message");
@@ -51,6 +59,9 @@ const saveMeetingSettingsButton = document.querySelector("#save-meeting-settings
 const meetingBookingList = document.querySelector("#meeting-booking-list");
 const meetingBookingsMessage = document.querySelector("#meeting-bookings-message");
 const refreshMeetingsButton = document.querySelector("#refresh-meetings-button");
+const meetingSearch = document.querySelector("#meeting-search");
+const meetingStatusFilter = document.querySelector("#meeting-status-filter");
+const meetingResultsSummary = document.querySelector("#meeting-results-summary");
 const contactEmailForm = document.querySelector("#contact-email-settings-form");
 const contactEmailSettingsStatus = document.querySelector("#contact-email-settings-status");
 let adminSupabase;
@@ -215,6 +226,7 @@ async function loadSavedProjects() {
   if (error) throw error;
   savedProjects = data;
   renderSavedProjects(savedProjects);
+  clientProjectCount.textContent = String(savedProjects.length);
 }
 
 function setAdsenseSitesMessage(message, kind = "") {
@@ -710,15 +722,23 @@ function setRequestMessage(message, kind) {
 
 function renderContactRequests(requests) {
   requestList.replaceChildren();
-  if (!requests.length) {
+  const filteredRequests = filterContactRequests(
+    requests,
+    requestSearch.value,
+    requestStatusFilter.value
+  );
+  requestResultsSummary.textContent = filteredRequests.length === requests.length
+    ? `Showing ${requests.length} request${requests.length === 1 ? "" : "s"}.`
+    : `Showing ${filteredRequests.length} of ${requests.length} requests.`;
+  if (!filteredRequests.length) {
     const empty = document.createElement("p");
     empty.className = "admin-empty-list";
-    empty.textContent = "No contact requests yet.";
+    empty.textContent = requests.length ? "No requests match these filters." : "No contact requests yet.";
     requestList.append(empty);
     return;
   }
 
-  requests.forEach((request) => {
+  filteredRequests.forEach((request) => {
     const item = document.createElement("article");
     item.className = "admin-request-item";
 
@@ -755,6 +775,12 @@ function renderContactRequests(requests) {
     const actions = document.createElement("div");
     actions.className = "admin-request-actions";
     actions.append(open);
+
+    const reply = document.createElement("a");
+    reply.className = "admin-inbox-reply";
+    reply.href = `mailto:${request.email}?subject=${encodeURIComponent(`Re: ${request.service} inquiry`)}`;
+    reply.textContent = "Reply by email";
+    actions.append(reply);
 
     if (request.status === "pending" || request.status === "failed") {
       const accept = document.createElement("button");
@@ -919,15 +945,23 @@ function formatMeetingTime(value, timeZone) {
 
 function renderMeetingBookings(bookings) {
   meetingBookingList.replaceChildren();
-  if (!bookings.length) {
+  const filteredBookings = filterMeetingBookings(
+    bookings,
+    meetingSearch.value,
+    meetingStatusFilter.value
+  );
+  meetingResultsSummary.textContent = filteredBookings.length === bookings.length
+    ? `Showing ${bookings.length} meeting${bookings.length === 1 ? "" : "s"}.`
+    : `Showing ${filteredBookings.length} of ${bookings.length} meetings.`;
+  if (!filteredBookings.length) {
     const empty = document.createElement("p");
     empty.className = "admin-empty-list";
-    empty.textContent = "No client meetings have been booked yet.";
+    empty.textContent = bookings.length ? "No meetings match these filters." : "No client meetings have been booked yet.";
     meetingBookingList.append(empty);
     return;
   }
 
-  bookings.forEach((booking) => {
+  filteredBookings.forEach((booking) => {
     const item = document.createElement("article");
     item.className = "admin-meeting-item";
     const heading = document.createElement("div");
@@ -950,6 +984,10 @@ function renderMeetingBookings(bookings) {
     email.className = "admin-request-email";
     email.href = `mailto:${booking.email}`;
     email.textContent = booking.email;
+    const reply = document.createElement("a");
+    reply.className = "admin-inbox-reply";
+    reply.href = `mailto:${booking.email}?subject=${encodeURIComponent(`Re: ${booking.service} meeting`)}`;
+    reply.textContent = "Reply by email";
     const summary = document.createElement("p");
     summary.className = "admin-meeting-summary";
     summary.textContent = booking.project_summary;
@@ -967,7 +1005,7 @@ function renderMeetingBookings(bookings) {
       item.append(actions);
     }
 
-    item.append(service, email, summary);
+    item.append(service, email, reply, summary);
 
     if (booking.meeting_url) {
       const meetingLink = document.createElement("a");
@@ -1239,7 +1277,11 @@ document.querySelector("#sign-out-button").addEventListener("click", async () =>
 
 document.querySelector("#reset-form-button").addEventListener("click", clearProjectForm);
 refreshRequestsButton.addEventListener("click", loadContactRequests);
+requestSearch.addEventListener("input", () => renderContactRequests(contactRequests));
+requestStatusFilter.addEventListener("change", () => renderContactRequests(contactRequests));
 refreshMeetingsButton.addEventListener("click", loadMeetingBookings);
+meetingSearch.addEventListener("input", () => renderMeetingBookings(meetingBookings));
+meetingStatusFilter.addEventListener("change", () => renderMeetingBookings(meetingBookings));
 refreshClientOrdersButton.addEventListener("click", loadClientOrders);
 saveMeetingSettingsButton.addEventListener("click", saveMeetingSettings);
 contactEmailForm.addEventListener("submit", saveContactEmailSetting);
