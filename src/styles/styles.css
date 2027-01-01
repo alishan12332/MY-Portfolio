@@ -4862,6 +4862,98 @@ body.feedback-page {
   --site-highlight: linear-gradient(100deg, #ffd39e, #ffa7b5);
 }
 
+[data-portfolio-theme="aurora"] {
+  --appearance-accent: #9af7df;
+  --appearance-accent-strong: #42ccb3;
+  --appearance-accent-soft: rgba(66, 204, 179, 0.2);
+  --appearance-accent-border: rgba(95, 210, 197, 0.42);
+  --appearance-gradient: linear-gradient(100deg, #67e5c4 8%, #9b83ff 88%);
+  --appearance-button-gradient: linear-gradient(105deg, #087d78, #6651ce);
+  --appearance-button-hover-gradient: linear-gradient(105deg, #09988d, #7762e8);
+  --appearance-hero-background:
+    radial-gradient(ellipse at 73% 43%, rgba(41, 197, 173, 0.18), transparent 34%),
+    linear-gradient(180deg, #071615, #111329);
+  --appearance-orbit-gradient: radial-gradient(circle at 40% 32%, #48e0c1, #3756a9 58%, #1b1945 100%);
+  --appearance-about-background: #0c1b1b;
+  --appearance-skills-background: #091513;
+  --appearance-card-gradient: linear-gradient(145deg, rgba(22, 65, 60, 0.78), rgba(22, 27, 55, 0.74));
+  --appearance-progress-gradient: linear-gradient(90deg, #35cdb0, #8b75f2);
+  --site-accent: #087d78;
+  --site-accent-hover: #075e5a;
+  --site-accent-soft: #e2fbf2;
+  --site-accent-border: #b6e8df;
+  --site-highlight: linear-gradient(100deg, #b4f1cf, #bba8ff);
+}
+
+[data-portfolio-theme="cyberpunk"] {
+  --appearance-accent: #ff9cf1;
+  --appearance-accent-strong: #ee5dd6;
+  --appearance-accent-soft: rgba(238, 93, 214, 0.22);
+  --appearance-accent-border: rgba(238, 93, 214, 0.45);
+  --appearance-gradient: linear-gradient(100deg, #ff65d6 8%, #59ddff 88%);
+  --appearance-button-gradient: linear-gradient(105deg, #c51d91, #236bd6);
+  --appearance-button-hover-gradient: linear-gradient(105deg, #e130aa, #3889f5);
+  --appearance-hero-background:
+    radial-gradient(ellipse at 73% 43%, rgba(206, 33, 161, 0.2), transparent 34%),
+    linear-gradient(180deg, #10091b, #0b1425);
+  --appearance-orbit-gradient: radial-gradient(circle at 40% 32%, #fa51d2, #315cce 58%, #20113d 100%);
+  --appearance-about-background: #130d1c;
+  --appearance-skills-background: #0d101c;
+  --appearance-card-gradient: linear-gradient(145deg, rgba(66, 24, 66, 0.78), rgba(20, 35, 62, 0.74));
+  --appearance-progress-gradient: linear-gradient(90deg, #f044c3, #3cbde8);
+  --site-accent: #a21380;
+  --site-accent-hover: #7e0c65;
+  --site-accent-soft: #fff0fb;
+  --site-accent-border: #f2c4e7;
+  --site-highlight: linear-gradient(100deg, #f6c8ff, #b9f4ff);
+}
+
+[data-portfolio-theme="sakura"] {
+  --appearance-accent: #ffc0d5;
+  --appearance-accent-strong: #ec6c9b;
+  --appearance-accent-soft: rgba(236, 108, 155, 0.2);
+  --appearance-accent-border: rgba(236, 108, 155, 0.43);
+  --appearance-gradient: linear-gradient(100deg, #ff9fbd 8%, #c994ff 88%);
+  --appearance-button-gradient: linear-gradient(105deg, #c74276, #8055c6);
+  --appearance-button-hover-gradient: linear-gradient(105deg, #df598d, #966de0);
+  --appearance-hero-background:
+    radial-gradient(ellipse at 73% 43%, rgba(206, 78, 133, 0.16), transparent 34%),
+    linear-gradient(180deg, #190d17, #171327);
+  --appearance-orbit-gradient: radial-gradient(circle at 40% 32%, #f280a8, #8758ba 58%, #342044 100%);
+  --appearance-about-background: #1b111a;
+  --appearance-skills-background: #151018;
+  --appearance-card-gradient: linear-gradient(145deg, rgba(68, 34, 55, 0.78), rgba(39, 29, 57, 0.74));
+  --appearance-progress-gradient: linear-gradient(90deg, #e8568e, #a277df);
+  --site-accent: #b43e69;
+  --site-accent-hover: #923151;
+  --site-accent-soft: #fff0f5;
+  --site-accent-border: #f0c4d2;
+  --site-highlight: linear-gradient(100deg, #ffd0dc, #f4c8ed);
+}
+
+[data-portfolio-theme="midnight"] {
+  --appearance-accent: #ffe094;
+  --appearance-accent-strong: #e2b64f;
+  --appearance-accent-soft: rgba(226, 182, 79, 0.2);
+  --appearance-accent-border: rgba(226, 182, 79, 0.42);
+  --appearance-gradient: linear-gradient(100deg, #f6d87e 8%, #b4a1ff 88%);
+  --appearance-button-gradient: linear-gradient(105deg, #8a6418, #455a9b);
+  --appearance-button-hover-gradient: linear-gradient(105deg, #a47a20, #5b70b4);
+  --appearance-hero-background:
+    radial-gradient(ellipse at 73% 43%, rgba(190, 151, 59, 0.16), transparent 34%),
+    linear-gradient(180deg, #10131d, #151927);
+  --appearance-orbit-gradient: radial-gradient(circle at 40% 32%, #d7b85c, #5b609c 58%, #202038 100%);
+  --appearance-about-background: #151722;
+  --appearance-skills-background: #10131d;
+  --appearance-card-gradient: linear-gradient(145deg, rgba(58, 52, 39, 0.78), rgba(30, 36, 61, 0.74));
+  --appearance-progress-gradient: linear-gradient(90deg, #d8b14d, #897bd2);
+  --site-accent: #86620a;
+  --site-accent-hover: #6e5011;
+  --site-accent-soft: #faf5e7;
+  --site-accent-border: #ead9a6;
+  --site-highlight: linear-gradient(100deg, #f7e4a8, #ded7ff);
+}
+
 [data-portfolio-theme] .topbar .brand .brand-mark,
 [data-portfolio-theme] .topbar .brand span,
 [data-portfolio-theme] .topbar .nav-links a:hover,

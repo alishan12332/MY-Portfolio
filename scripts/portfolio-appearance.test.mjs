@@ -14,7 +14,16 @@ test("the default appearance uses the current violet theme and bundled portrait"
 });
 
 test("only supported portfolio themes are accepted", () => {
-  for (const theme of ["violet", "ocean", "emerald", "sunset"]) {
+  for (const theme of [
+    "violet",
+    "ocean",
+    "emerald",
+    "sunset",
+    "aurora",
+    "cyberpunk",
+    "sakura",
+    "midnight"
+  ]) {
     assert.equal(normalizePortfolioTheme(theme), theme);
   }
   assert.throws(() => normalizePortfolioTheme("unknown"), /available portfolio themes/);

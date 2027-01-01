@@ -7,7 +7,11 @@ export const PORTFOLIO_THEME_KEYS = Object.freeze([
   "violet",
   "ocean",
   "emerald",
-  "sunset"
+  "sunset",
+  "aurora",
+  "cyberpunk",
+  "sakura",
+  "midnight"
 ]);
 
 export function normalizePortfolioTheme(value) {
