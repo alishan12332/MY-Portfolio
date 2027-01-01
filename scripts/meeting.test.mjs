@@ -4,7 +4,8 @@ import {
   createAvailableSlots,
   isMeetingTimeWithinSchedule,
   buildClientMeetingEmail,
-  parseLocalDateTime
+  parseLocalDateTime,
+  googleAccessToken
 } from "../supabase/functions/_shared/meeting.js";
 
 const settings = {
@@ -120,4 +121,39 @@ test("includes the environment WhatsApp contact only in confirmed meeting emails
 
   const declined = buildClientMeetingEmail(env, booking, settings, false);
   assert.doesNotMatch(declined.text, /923001234567|wa\.me/);
+});
+
+test("refreshes Google Calendar access with the configured OAuth credentials", async (t) => {
+  const originalFetch = globalThis.fetch;
+  let tokenRequest;
+  globalThis.fetch = async (url, options) => {
+    tokenRequest = { url, options };
+    return new Response(JSON.stringify({ access_token: "calendar-access-token", expires_in: 3600 }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" }
+    });
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const accessToken = await googleAccessToken({
+    GOOGLE_CALENDAR_OAUTH_CLIENT_ID: "oauth-client-id",
+    GOOGLE_CALENDAR_OAUTH_CLIENT_SECRET: "oauth-client-secret",
+    GOOGLE_CALENDAR_REFRESH_TOKEN: "oauth-refresh-token",
+    GOOGLE_CALENDAR_ID: "primary"
+  });
+
+  assert.equal(accessToken, "calendar-access-token");
+  assert.equal(tokenRequest.url, "https://oauth2.googleapis.com/token");
+  assert.equal(tokenRequest.options.method, "POST");
+  assert.deepEqual(
+    Object.fromEntries(new URLSearchParams(tokenRequest.options.body)),
+    {
+      client_id: "oauth-client-id",
+      client_secret: "oauth-client-secret",
+      refresh_token: "oauth-refresh-token",
+      grant_type: "refresh_token"
+    }
+  );
 });

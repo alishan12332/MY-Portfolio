@@ -4829,3 +4829,330 @@ body.feedback-page {
     order: 1;
   }
 }
+
+[data-portfolio-theme="violet"] {
+  --site-accent: #6941c6;
+  --site-accent-hover: #54319f;
+  --site-accent-soft: #f2edff;
+  --site-accent-border: #d8caf7;
+  --site-highlight: linear-gradient(100deg, #e5d6ff, #d9e3ff);
+}
+
+[data-portfolio-theme="ocean"] {
+  --site-accent: #0b779e;
+  --site-accent-hover: #075d7d;
+  --site-accent-soft: #e7f6fb;
+  --site-accent-border: #b6e2ef;
+  --site-highlight: linear-gradient(100deg, #c7efff, #dce5ff);
+}
+
+[data-portfolio-theme="emerald"] {
+  --site-accent: #08775b;
+  --site-accent-hover: #065d48;
+  --site-accent-soft: #e8f7f0;
+  --site-accent-border: #b7e5d1;
+  --site-highlight: linear-gradient(100deg, #c9f3dd, #c6edf5);
+}
+
+[data-portfolio-theme="sunset"] {
+  --site-accent: #b94d53;
+  --site-accent-hover: #943743;
+  --site-accent-soft: #fff1e8;
+  --site-accent-border: #f3c7b5;
+  --site-highlight: linear-gradient(100deg, #ffd39e, #ffa7b5);
+}
+
+[data-portfolio-theme] .topbar .brand .brand-mark,
+[data-portfolio-theme] .topbar .brand span,
+[data-portfolio-theme] .topbar .nav-links a:hover,
+[data-portfolio-theme] .topbar .nav-links a.active,
+[data-portfolio-theme] .eyebrow,
+[data-portfolio-theme] .adsense-approval-summary strong,
+[data-portfolio-theme] .hero-kicker,
+[data-portfolio-theme] .hero-tech-chip,
+[data-portfolio-theme] .service-number,
+[data-portfolio-theme] .hero-location span,
+[data-portfolio-theme] .stat-icon,
+[data-portfolio-theme] .skill-meter div b,
+[data-portfolio-theme] .outline-button,
+[data-portfolio-theme] .project-info p.project-company,
+[data-portfolio-theme] .project-platform,
+[data-portfolio-theme] .project-arrow,
+[data-portfolio-theme] .project-complete,
+[data-portfolio-theme] .contact-copy .eyebrow,
+[data-portfolio-theme] .contact-form-heading .eyebrow,
+[data-portfolio-theme] .contact-panel .contact-email b,
+[data-portfolio-theme] .contact-panel .social-links .material-symbols-rounded,
+[data-portfolio-theme] .testimonial-quote-icon,
+[data-portfolio-theme] .testimonial-attribution .testimonial-project {
+  color: var(--site-accent);
+}
+
+[data-portfolio-theme] .topbar .nav-links a::after {
+  background: var(--site-accent);
+}
+
+[data-portfolio-theme] .header-contact {
+  border-color: var(--site-accent-border);
+  background: var(--appearance-button-gradient);
+  box-shadow: 0 7px 18px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .hero {
+  background:
+    radial-gradient(ellipse at 76% 42%, var(--site-accent-soft), transparent 34%),
+    linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+
+[data-portfolio-theme] .shape-pink,
+[data-portfolio-theme] .shape-mint {
+  background: radial-gradient(circle at center, var(--appearance-accent) 0, var(--site-accent-soft) 58%, transparent 72%);
+}
+
+[data-portfolio-theme] .adsense-approval-summary strong {
+  box-shadow: 0 3px 12px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .hero-kicker span,
+[data-portfolio-theme] .project-platform span,
+[data-portfolio-theme] .project-complete > span {
+  background: var(--appearance-button-gradient);
+  box-shadow: 0 0 14px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .hero-copy h1 span,
+[data-portfolio-theme] .about-intro h2 span,
+[data-portfolio-theme] .skills-heading h2 span,
+[data-portfolio-theme] .section-heading h2 em {
+  color: var(--site-accent);
+  background: var(--appearance-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-portfolio-theme] .contact-copy h2 em {
+  color: var(--site-accent);
+  background: var(--site-highlight);
+  -webkit-text-fill-color: var(--site-accent);
+}
+
+[data-portfolio-theme] .primary-button,
+[data-portfolio-theme] .contact-submit {
+  background: var(--appearance-button-gradient);
+  box-shadow: 0 8px 22px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .primary-button:hover,
+[data-portfolio-theme] .contact-submit:hover {
+  background: var(--appearance-button-hover-gradient);
+}
+
+[data-portfolio-theme] .hero-socials a:hover,
+[data-portfolio-theme] .outline-button:hover {
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+  background: var(--site-accent-soft);
+}
+
+[data-portfolio-theme] .portrait-orbit {
+  background: var(--appearance-orbit-gradient);
+  box-shadow: 0 16px 50px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .about-section,
+[data-portfolio-theme] .work-section {
+  background: #ffffff;
+}
+
+[data-portfolio-theme] .skills-section,
+[data-portfolio-theme] .client-feedback-section {
+  background: linear-gradient(180deg, var(--site-accent-soft), #ffffff);
+}
+
+[data-portfolio-theme] .stat-card,
+[data-portfolio-theme] .project-card,
+[data-portfolio-theme] .contact-panel,
+[data-portfolio-theme] .client-testimonial-card {
+  border-color: var(--site-accent-border);
+}
+
+[data-portfolio-theme] .stat-icon {
+  background: var(--site-accent-soft);
+}
+
+[data-portfolio-theme] .skill-meter > i span {
+  background: var(--appearance-progress-gradient);
+}
+
+[data-portfolio-theme] .project-filters button.active {
+  border-color: var(--site-accent);
+  background: var(--appearance-button-gradient);
+  box-shadow: 0 7px 18px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .project-arrow,
+[data-portfolio-theme] .project-complete {
+  border-color: var(--site-accent-border);
+  background: var(--site-accent-soft);
+}
+
+[data-portfolio-theme] .project-card:hover .project-arrow {
+  border-color: var(--site-accent);
+  color: #ffffff;
+  background: var(--appearance-button-gradient);
+}
+
+[data-portfolio-theme] .contact-section {
+  color: #172033;
+  background: linear-gradient(120deg, var(--site-accent-soft), #f8fbff);
+}
+
+[data-portfolio-theme] .contact-form-heading .eyebrow {
+  color: var(--site-accent);
+}
+
+[data-portfolio-theme] .contact-field input:focus,
+[data-portfolio-theme] .contact-field select:focus,
+[data-portfolio-theme] .contact-field textarea:focus {
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 3px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .contact-form-status:not([data-kind="success"]):not([data-kind="error"]) {
+  color: var(--site-accent);
+  background: var(--site-accent-soft);
+}
+
+[data-portfolio-theme] .contact-panel .social-links a:hover,
+[data-portfolio-theme] footer a:hover {
+  color: var(--site-accent);
+}
+
+[data-portfolio-theme] .services-hero h1 span,
+[data-portfolio-theme] .services-section-heading h2 span,
+[data-portfolio-theme] .services-cta h2 span {
+  color: var(--site-accent);
+}
+
+[data-portfolio-theme] .service-card:hover {
+  border-color: var(--site-accent-border);
+  box-shadow: 0 18px 40px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .service-icon {
+  color: var(--site-accent);
+  background: var(--site-accent-soft);
+}
+
+[data-portfolio-theme] .services-hero::before {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.9) 42%, rgba(255, 255, 255, 0.48) 100%),
+    linear-gradient(110deg, var(--site-accent-soft), transparent 78%),
+    linear-gradient(0deg, rgba(248, 251, 255, 0.6), transparent 58%);
+}
+
+[data-portfolio-theme] .services-hero {
+  background: var(--site-accent-soft);
+}
+
+[data-portfolio-theme] .meeting-chat-toggle,
+[data-portfolio-theme] .meeting-chat-send {
+  background: var(--appearance-button-gradient);
+  box-shadow: 0 12px 32px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .meeting-chat-toggle:hover,
+[data-portfolio-theme] .meeting-chat-send:hover {
+  background: var(--appearance-button-hover-gradient);
+}
+
+[data-portfolio-theme] .meeting-chat-message.is-client {
+  border-color: var(--site-accent);
+  background: var(--appearance-button-gradient);
+}
+
+[data-portfolio-theme] .meeting-chat-slot,
+[data-portfolio-theme] .meeting-chat-secondary {
+  border-color: var(--site-accent-border);
+  color: var(--site-accent);
+}
+
+[data-portfolio-theme] .meeting-chat-slot:hover,
+[data-portfolio-theme] .meeting-chat-secondary:hover {
+  background: var(--site-accent-soft);
+}
+
+[data-portfolio-theme] .meeting-chat-fallback {
+  color: var(--site-accent);
+  background: var(--site-accent-soft);
+}
+
+[data-portfolio-theme] .meeting-chat-form input:focus,
+[data-portfolio-theme] .meeting-chat-form select:focus {
+  border-color: var(--site-accent);
+  outline-color: var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] #work .project-filters button.active {
+  border-color: var(--site-accent);
+  background: var(--appearance-button-gradient);
+  box-shadow: 0 5px 14px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] #work .project-filters button.active .filter-count {
+  color: var(--site-accent);
+}
+
+[data-portfolio-theme] #work .project-info p,
+[data-portfolio-theme] #work .project-info .project-company,
+[data-portfolio-theme] #work .project-platform,
+[data-portfolio-theme] #work .project-arrow,
+[data-portfolio-theme] #work .project-complete {
+  color: var(--site-accent);
+}
+
+[data-portfolio-theme] #work .project-platform span,
+[data-portfolio-theme] #work .project-complete > span {
+  background: var(--appearance-button-gradient);
+}
+
+[data-portfolio-theme] #work .project-card:hover .project-arrow {
+  border-color: var(--site-accent);
+  color: #ffffff;
+  background: var(--appearance-button-gradient);
+}
+
+[data-portfolio-theme] .project-data-status:not([data-kind="error"]) {
+  border-color: var(--site-accent-border);
+  color: var(--site-accent);
+  background: var(--site-accent-soft);
+}
+
+[data-portfolio-theme] body.feedback-page {
+  background:
+    radial-gradient(ellipse at 12% 8%, var(--appearance-accent-soft), transparent 36%),
+    #07101d;
+}
+
+[data-portfolio-theme] .feedback-card {
+  border-color: var(--appearance-accent-border);
+}
+
+[data-portfolio-theme] .feedback-eyebrow,
+[data-portfolio-theme] .feedback-home-link {
+  color: var(--appearance-accent);
+}
+
+[data-portfolio-theme] .feedback-form textarea:focus {
+  border-color: var(--appearance-accent);
+  box-shadow: 0 0 0 3px var(--appearance-accent-soft);
+}
+
+[data-portfolio-theme] .feedback-permission input {
+  accent-color: var(--appearance-accent-strong);
+}
+
+[data-portfolio-theme] .feedback-form button {
+  background: var(--appearance-button-gradient);
+}

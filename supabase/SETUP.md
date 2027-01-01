@@ -56,9 +56,16 @@ The portfolio has a guided booking chat. When enabled, it proposes the next free
 
 ### Google Calendar
 
-1. In Google Cloud Console, enable the Google Calendar API and create a service account.
-2. Create a JSON key for the service account. Keep the key private; do not commit it or paste it into the website.
-3. Share the calendar you want to use with the service account email and grant permission to make changes to events and create Google Meet links. Copy the calendar ID from Google Calendar settings.
+1. In Google Cloud Console, enable the **Google Calendar API** and create a **Web application** OAuth client. Add `https://developers.google.com/oauthplayground` as an authorized redirect URI.
+2. Configure the OAuth consent screen and add the Google account that owns the calendar as a test user while the app is in testing.
+3. Open [Google OAuth 2.0 Playground](https://developers.google.com/oauthplayground), open its settings, enable **Use your own OAuth credentials**, and enter the OAuth client ID and secret.
+4. Authorize these scopes and exchange the authorization code for tokens:
+   - `https://www.googleapis.com/auth/calendar.events`
+   - `https://www.googleapis.com/auth/calendar.freebusy`
+5. Copy the refresh token directly into the Supabase Edge Function secret `GOOGLE_CALENDAR_REFRESH_TOKEN`. Never paste it into chat, commit it, or put it in browser code.
+6. Set `GOOGLE_CALENDAR_ID` to the calendar ID of the authorized Google account (use `primary` for that account's primary calendar).
+
+Keep the OAuth consent screen in production for a persistent refresh token; refresh tokens issued while the app is in testing can expire after seven days. The calendar owner must authorize the OAuth client. A consumer `@gmail.com` account cannot use Google Workspace Domain-Wide Delegation.
 
 ### Google AdSense status sync
 
@@ -100,8 +107,9 @@ In **Supabase Dashboard → Edge Functions → Secrets**, add these values. The 
 | --- | --- |
 | `GOOGLE_ADSENSE_CLIENT_ID` | OAuth client ID for the AdSense Management API |
 | `GOOGLE_ADSENSE_CLIENT_SECRET` | OAuth client secret; keep it in Supabase Edge Function secrets only |
-| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Service account email from Google Cloud |
-| `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | `private_key` from the service account JSON |
+| `GOOGLE_CALENDAR_OAUTH_CLIENT_ID` | Google OAuth Web client ID for Calendar |
+| `GOOGLE_CALENDAR_OAUTH_CLIENT_SECRET` | Google OAuth Web client secret; keep it in Supabase Edge Function secrets only |
+| `GOOGLE_CALENDAR_REFRESH_TOKEN` | Refresh token authorized by the calendar owner; keep it in Supabase Edge Function secrets only |
 | `GOOGLE_CALENDAR_ID` | Calendar ID to check and add events to |
 | `GMAIL_USER` | Gmail address used to authenticate and send email, displayed to recipients as HaseebTech |
 | `GMAIL_APP_PASSWORD` | Google App Password for that Gmail account |

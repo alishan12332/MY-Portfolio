@@ -69,62 +69,35 @@ export async function getMeetingSettings(env) {
   return settings?.[0] || null;
 }
 
-function base64Url(bytes) {
-  let binary = "";
-  for (let index = 0; index < bytes.length; index += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
-  }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-function encodeJson(value) {
-  return base64Url(new TextEncoder().encode(JSON.stringify(value)));
-}
-
 export async function googleAccessToken(env) {
   const now = Math.floor(Date.now() / 1000);
   if (cachedToken && cachedTokenExpiresAt > now + 60) return cachedToken;
 
-  const privateKey = (env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY || "")
-    .replace(/\\n/g, "\n")
-    .replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
-  if (!env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !privateKey || !env.GOOGLE_CALENDAR_ID) {
+  if (
+    !env.GOOGLE_CALENDAR_OAUTH_CLIENT_ID
+    || !env.GOOGLE_CALENDAR_OAUTH_CLIENT_SECRET
+    || !env.GOOGLE_CALENDAR_REFRESH_TOKEN
+    || !env.GOOGLE_CALENDAR_ID
+  ) {
     throw new Error("Google Calendar is not configured.");
   }
 
-  const header = encodeJson({ alg: "RS256", typ: "JWT" });
-  const payload = encodeJson({
-    iss: env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-    scope: "https://www.googleapis.com/auth/calendar",
-    aud: "https://oauth2.googleapis.com/token",
-    iat: now,
-    exp: now + 3600
-  });
-  const unsignedToken = `${header}.${payload}`;
-  const keyBytes = Uint8Array.from(atob(privateKey), (character) => character.charCodeAt(0));
-  const key = await crypto.subtle.importKey(
-    "pkcs8",
-    keyBytes,
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const signature = await crypto.subtle.sign(
-    "RSASSA-PKCS1-v1_5",
-    key,
-    new TextEncoder().encode(unsignedToken)
-  );
-  const assertion = `${unsignedToken}.${base64Url(new Uint8Array(signature))}`;
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion
+      client_id: env.GOOGLE_CALENDAR_OAUTH_CLIENT_ID,
+      client_secret: env.GOOGLE_CALENDAR_OAUTH_CLIENT_SECRET,
+      refresh_token: env.GOOGLE_CALENDAR_REFRESH_TOKEN,
+      grant_type: "refresh_token"
     })
   });
   const result = await response.json();
   if (!response.ok || !result.access_token) {
+    console.error("Google Calendar token refresh failed:", {
+      httpStatus: response.status,
+      error: result.error || null
+    });
     throw new Error("Could not authenticate with Google Calendar.");
   }
   cachedToken = result.access_token;
